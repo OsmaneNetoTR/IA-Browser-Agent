@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="sidepanel.css">
+  <title>IA Browser Agent</title>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-title">
+        <span class="logo">IA</span>
+        <span class="title">Browser Agent</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnHistory" class="btn-history" title="Historico de conversas">&#128337;</button>
+        <button type="button" id="btnNewChat" class="btn-new-chat" title="Nova conversa">+</button>
+        <span id="tokenIndicator" class="indicator offline"></span>
+        <span id="tokenStatus" class="status-text">Verificando...</span>
+      </div>
+    </div>
+
+    <!-- History panel (hidden by default) -->
+    <div id="historyPanel" class="history-panel">
+      <div id="historyList" class="history-list"></div>
+      <div class="history-footer">
+        <button type="button" id="btnClearHistory" class="btn-clear-history">Limpar todo historico</button>
+      </div>
+    </div>
+
+    <!-- Credentials section (visivel apenas na primeira vez) -->
+    <div id="credsSection" class="creds-section">
+      <div class="creds-row">
+        <input type="text" id="inputUser" class="creds-input" placeholder="ID (ex: 6134031)">
+        <input type="password" id="inputPass" class="creds-input" placeholder="Senha">
+        <button type="button" id="btnSaveCreds" class="btn-save-creds">Salvar</button>
+      </div>
+      <span id="credsStatus" class="creds-status"></span>
+    </div>
+
+    <!-- Action bar -->
+    <div class="context-bar">
+      <button type="button" id="btnLogin" class="btn-login">Login</button>
+      <button type="button" id="btnCapture" class="btn-capture">Ler Pagina</button>
+      <button type="button" id="btnConsole" class="btn-devtools" title="Capturar logs do console e erros">Console</button>
+      <button type="button" id="btnNetwork" class="btn-devtools" title="Capturar requisicoes de rede">Rede</button>
+      <button type="button" id="btnDevTools" class="btn-devtools-toggle" title="Painel de desenvolvimento">Dev</button>
+      <button type="button" id="btnSettings" class="btn-settings" title="Configuracoes">&#9881;</button>
+    </div>
+    <div id="captureInfo" class="capture-info">Nenhuma captura</div>
+
+    <!-- Settings panel (hidden by default) -->
+    <div id="settingsPanel" class="settings-panel">
+      <div class="settings-row">
+        <label class="settings-label">Credenciais:</label>
+        <div class="settings-input-row">
+          <input type="text" id="settingsUser" class="creds-input" placeholder="ID (ex: 6134031)">
+          <input type="password" id="settingsPass" class="creds-input" placeholder="Senha">
+          <button type="button" id="btnSettingsCreds" class="btn-save-creds">Salvar</button>
+        </div>
+        <span id="settingsCredsStatus" class="creds-status"></span>
+      </div>
+      <div class="settings-row settings-row-spaced">
+        <label class="settings-label">Workflow ID (Chain):</label>
+        <div class="settings-input-row">
+          <input type="text" id="inputWorkflow" class="creds-input" placeholder="Cole o workflow_id da chain">
+          <button type="button" id="btnSaveWorkflow" class="btn-save-creds">Salvar</button>
+        </div>
+        <span id="workflowStatus" class="creds-status">Chain padrao</span>
+      </div>
+    </div>
+
+    <!-- Dev Tools panel (hidden by default) -->
+    <div id="devToolsPanel" class="devtools-panel">
+      <div class="dt-section">
+        <div class="dt-section-header">Token JWT</div>
+        <div id="dtTokenInfo" class="dt-token-info">Sem token</div>
+        <pre id="dtTokenDecoded" class="dt-code"></pre>
+        <div class="dt-token-actions">
+          <button type="button" id="btnCopyBearer" class="dt-btn">Copiar Bearer</button>
+          <button type="button" id="btnDecodeToken" class="dt-btn">Decodificar</button>
+        </div>
+      </div>
+      <div class="dt-section">
+        <div class="dt-section-header">Network Requests <span id="dtNetCount" class="dt-count"></span></div>
+        <div id="dtNetworkList" class="dt-network-list"></div>
+      </div>
+    </div>
+
+    <!-- Chat area -->
+    <div id="chatArea" class="chat-area">
+      <div id="onboardingActions" class="quick-actions">
+        <div class="qa-header">O que voce gostaria de fazer?</div>
+        <div class="qa-category">
+          <div class="qa-category-title"><span class="qa-cat-icon">&#128196;</span> Resumos</div>
+          <div class="qa-cards">
+            <button type="button" class="qa-card" data-action="resumir-pagina">
+              <span class="qa-title">Resumir pagina</span>
+              <span class="qa-desc">Pontos principais em topicos</span>
+            </button>
+            <button type="button" class="qa-card" data-action="extrair-tarefas">
+              <span class="qa-title">Extrair tarefas</span>
+              <span class="qa-desc">Next steps e prazos</span>
+            </button>
+            <button type="button" class="qa-card" data-action="resumir-documento">
+              <span class="qa-title">Resumir documento</span>
+              <span class="qa-desc">Objetivo, conclusoes e pontos-chave</span>
+            </button>
+          </div>
+        </div>
+        <div class="qa-category">
+          <div class="qa-category-title"><span class="qa-cat-icon">&#9997;</span> Brainstorming & Redacao</div>
+          <div class="qa-cards">
+            <button type="button" class="qa-card" data-action="redigir-email">
+              <span class="qa-title">Redigir email</span>
+              <span class="qa-desc">Email profissional e cordial</span>
+            </button>
+            <button type="button" class="qa-card" data-action="criar-apresentacao">
+              <span class="qa-title">Criar apresentacao</span>
+              <span class="qa-desc">Roteiro slide a slide</span>
+            </button>
+            <button type="button" class="qa-card" data-action="melhorar-texto">
+              <span class="qa-title">Melhorar texto</span>
+              <span class="qa-desc">Revisao e sugestoes</span>
+            </button>
+          </div>
+        </div>
+        <div class="qa-category">
+          <div class="qa-category-title"><span class="qa-cat-icon">&#128202;</span> Analise de Dados</div>
+          <div class="qa-cards">
+            <button type="button" class="qa-card" data-action="analisar-dados">
+              <span class="qa-title">Analisar dados</span>
+              <span class="qa-desc">Padroes, tendencias e insights</span>
+            </button>
+            <button type="button" class="qa-card" data-action="gerar-relatorio">
+              <span class="qa-title">Gerar relatorio</span>
+              <span class="qa-desc">Relatorio executivo completo</span>
+            </button>
+            <button type="button" class="qa-card" data-action="comparar-info">
+              <span class="qa-title">Comparar informacoes</span>
+              <span class="qa-desc">Diferencas e semelhancas</span>
+            </button>
+          </div>
+        </div>
+        <div class="qa-hint">Capture uma pagina ou anexe arquivos para desbloquear mais acoes.</div>
+      </div>
+    </div>
+
+    <!-- File preview (chips dos arquivos anexados) -->
+    <div id="filePreview" class="file-preview"></div>
+
+    <!-- Context suggestions (chips dinamicos) -->
+    <div id="contextSuggestions" class="context-suggestions"></div>
+
+    <!-- Input area -->
+    <div class="input-area">
+      <input type="file" id="fileInput" multiple hidden accept=".txt,.csv,.json,.xml,.html,.md,.log,.js,.ts,.py,.java,.css,.sql,.yml,.yaml,.pdf,.png,.jpg,.jpeg,.gif,.webp,.bmp,.svg,.c,.cpp,.go,.rs,.rb,.php">
+      <button type="button" id="btnFile" class="btn-file" title="Anexar arquivo, imagem ou PDF">&#128206;</button>
+      <textarea id="inputField" class="input-field" placeholder="Digite sua pergunta..." rows="1" disabled></textarea>
+      <button type="button" id="btnSend" class="btn-send" disabled>&#9654;</button>
+    </div>
+  </div>
+  <script src="pdfjs/pdf.min.js"></script>
+  <script src="tesseract/tesseract.min.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

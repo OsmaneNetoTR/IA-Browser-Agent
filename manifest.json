@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "IA Browser Agent",
+  "version": "1.1.0",
+  "description": "Agente de IA que le o conteudo da pagina e responde perguntas via Open Arena",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "tabs",
+    "sidePanel",
+    "webRequest",
+    "debugger"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://aiplatform.thomsonreuters.com/*"],
+      "js": ["token-extractor.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://sso.thomsonreuters.com/*",
+        "https://*.pingidentity.com/*",
+        "https://*.pingone.com/*"
+      ],
+      "js": ["sso-autofill.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "web_accessible_resources": [{
+    "resources": [
+      "tesseract/worker.min.js", "tesseract/tesseract-core-simd.wasm.js", "tesseract/tesseract-core-simd.wasm", "tesseract/*.traineddata.gz",
+      "pdfjs/pdf.worker.min.js"
+    ],
+    "matches": ["<all_urls>"]
+  }],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
