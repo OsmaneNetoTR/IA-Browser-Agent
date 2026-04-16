@@ -15,6 +15,8 @@
         <span class="title">Browser Agent</span>
       </div>
       <div class="header-actions">
+        <button type="button" id="btnGuide" class="btn-guide" title="Guia completo da extensao">&#128214;</button>
+        <button type="button" id="btnExport" class="btn-export" title="Exportar conversa como Markdown">&#128190;</button>
         <button type="button" id="btnHistory" class="btn-history" title="Historico de conversas">&#128337;</button>
         <button type="button" id="btnNewChat" class="btn-new-chat" title="Nova conversa">+</button>
         <span id="tokenIndicator" class="indicator offline"></span>
@@ -30,6 +32,11 @@
       </div>
     </div>
 
+    <!-- Guide panel (hidden by default) -->
+    <div id="guidePanel" class="guide-panel">
+      <div id="guideContent" class="guide-content"></div>
+    </div>
+
     <!-- Credentials section (visivel apenas na primeira vez) -->
     <div id="credsSection" class="creds-section">
       <div class="creds-row">
@@ -43,9 +50,13 @@
     <!-- Action bar -->
     <div class="context-bar">
       <button type="button" id="btnLogin" class="btn-login">Login</button>
+      <button type="button" id="btnLoginM365" class="btn-login-m365" title="Login Microsoft 365">M365</button>
+      <button type="button" id="btnLoginAdo" class="btn-login-ado" title="Login Azure DevOps (Org + PAT)">ADO</button>
       <button type="button" id="btnCapture" class="btn-capture">Ler Pagina</button>
       <button type="button" id="btnConsole" class="btn-devtools" title="Capturar logs do console e erros">Console</button>
       <button type="button" id="btnNetwork" class="btn-devtools" title="Capturar requisicoes de rede">Rede</button>
+      <button type="button" id="btnWebSocket" class="btn-devtools" title="Capturar WebSocket frames (8s)">WS</button>
+      <button type="button" id="btnMcpProbe" class="btn-devtools" title="Probe MCP: descobre config e testa auth dos MCP servers">MCP&#128269;</button>
       <button type="button" id="btnDevTools" class="btn-devtools-toggle" title="Painel de desenvolvimento">Dev</button>
       <button type="button" id="btnSettings" class="btn-settings" title="Configuracoes">&#9881;</button>
     </div>
@@ -70,6 +81,63 @@
         </div>
         <span id="workflowStatus" class="creds-status">Chain padrao</span>
       </div>
+      <div class="settings-row settings-row-spaced">
+        <label class="settings-label">GitHub Personal Access Token:</label>
+        <div class="settings-input-row">
+          <input type="password" id="inputGithubToken" class="creds-input" placeholder="ghp_...">
+          <button type="button" id="btnSaveGithubToken" class="btn-save-creds">Salvar</button>
+        </div>
+        <span id="githubTokenStatus" class="creds-status"></span>
+      </div>
+      <div class="settings-row settings-row-spaced">
+        <label class="settings-label">Datadog API Key:</label>
+        <div class="settings-input-row">
+          <input type="password" id="inputDdApiKey" class="creds-input" placeholder="DD-API-KEY">
+          <button type="button" id="btnSaveDdApiKey" class="btn-save-creds">Salvar</button>
+        </div>
+        <span id="ddApiKeyStatus" class="creds-status"></span>
+      </div>
+      <div class="settings-row settings-row-spaced">
+        <label class="settings-label">Datadog Application Key:</label>
+        <div class="settings-input-row">
+          <input type="password" id="inputDdAppKey" class="creds-input" placeholder="DD-APPLICATION-KEY">
+          <button type="button" id="btnSaveDdAppKey" class="btn-save-creds">Salvar</button>
+        </div>
+        <span id="ddAppKeyStatus" class="creds-status"></span>
+      </div>
+      <div class="settings-row settings-row-spaced">
+        <label class="settings-label">Azure DevOps:</label>
+        <div class="settings-input-row">
+          <input type="text" id="inputAdoOrg" class="creds-input" placeholder="Org Name (ex: ThomsonReuters)">
+        </div>
+        <div class="settings-input-row">
+          <input type="password" id="inputAdoPat" class="creds-input" placeholder="Personal Access Token (PAT)">
+        </div>
+        <div class="settings-input-row">
+          <input type="text" id="inputAdoProject" class="creds-input" placeholder="Project (opcional)">
+          <input type="text" id="inputAdoTeam" class="creds-input" placeholder="Team (opcional)">
+        </div>
+        <div class="settings-input-row">
+          <button type="button" id="btnSaveAdoOrg" class="btn-save-creds">Salvar ADO</button>
+          <button type="button" id="btnClearAdo" class="btn-save-creds" style="background:#3a1a1a;color:#f44336;border-color:#f44336;">Limpar</button>
+        </div>
+        <span id="adoOrgStatus" class="creds-status"></span>
+      </div>
+      <div class="settings-row settings-row-spaced">
+        <label class="settings-label">Microsoft 365 Token:</label>
+        <div class="settings-input-row">
+          <span id="msalTokenStatus" class="creds-status">Nao autenticado</span>
+          <button type="button" id="btnSettingsMsalLogin" class="btn-save-creds">Login M365</button>
+        </div>
+        <div id="msalTokenDetails" class="msal-token-details" style="display:none;">
+          <span id="msalTokenExpiry" class="creds-status"></span>
+          <span id="msalTokenScopes" class="creds-status" style="font-size:10px; opacity:0.7;"></span>
+        </div>
+      </div>
+      <div class="settings-row settings-row-spaced">
+        <label class="settings-label">MCP Skills disponiveis:</label>
+        <div id="mcpAgentsList" class="mcp-agents-list"></div>
+      </div>
     </div>
 
     <!-- Dev Tools panel (hidden by default) -->
@@ -87,7 +155,36 @@
         <div class="dt-section-header">Network Requests <span id="dtNetCount" class="dt-count"></span></div>
         <div id="dtNetworkList" class="dt-network-list"></div>
       </div>
+      <div class="dt-section">
+        <div class="dt-section-header">API Explorer</div>
+        <button type="button" id="btnProbeApi" class="dt-btn">Explorar endpoints da plataforma</button>
+        <div id="dtProbeResults" class="dt-probe-results"></div>
+      </div>
+      <div class="dt-section">
+        <div class="dt-section-header">MCP Agent Diagnostico</div>
+        <div class="dt-test-row">
+          <select id="selectTokenParam" class="dt-select" title="Nome do parametro para MSAL token">
+            <option value="access_token">access_token</option>
+            <option value="msal_access_token">msal_access_token</option>
+            <option value="bearer_token">bearer_token</option>
+            <option value="Authorization">Authorization</option>
+            <option value="microsoft_token">microsoft_token</option>
+            <option value="token">token</option>
+            <option value="none">SEM token (controle)</option>
+          </select>
+          <button type="button" id="btnTestM365" class="dt-btn dt-btn-m365">Testar M365</button>
+          <button type="button" id="btnTestGithub" class="dt-btn">Testar GitHub</button>
+        </div>
+        <div class="dt-test-row">
+          <button type="button" id="btnProbeMcp" class="dt-btn" title="Testar conexao direta ao MCP server com MSAL token">Probe MCP</button>
+          <button type="button" id="btnBatchTest" class="dt-btn dt-btn-m365" title="Testa TODOS os nomes de parametro automaticamente">Auto-Descobrir Parametro</button>
+        </div>
+        <pre id="dtMcpTestLog" class="dt-code dt-test-log"></pre>
+      </div>
     </div>
+
+    <!-- Error alert (hidden by default) -->
+    <div id="errorAlert" class="error-alert"></div>
 
     <!-- Chat area -->
     <div id="chatArea" class="chat-area">
@@ -144,6 +241,36 @@
             </button>
           </div>
         </div>
+        <div class="qa-category">
+          <div class="qa-category-title"><span class="qa-cat-icon">&#128736;</span> Dev Tools</div>
+          <div class="qa-cards">
+            <button type="button" class="qa-card" data-action="explorar-api">
+              <span class="qa-title">Explorar API</span>
+              <span class="qa-desc">Descobre endpoints e schemas</span>
+            </button>
+            <button type="button" class="qa-card" data-action="debug-avancado">
+              <span class="qa-title">Debug avancado</span>
+              <span class="qa-desc">Analise profunda de erros</span>
+            </button>
+          </div>
+        </div>
+        <div class="qa-category">
+          <div class="qa-category-title"><span class="qa-cat-icon">&#128279;</span> MCP Skills</div>
+          <div class="qa-cards">
+            <button type="button" class="qa-card qa-card-mcp" data-action="github-geral">
+              <span class="qa-title">GitHub</span>
+              <span class="qa-desc">Repos, issues, PRs, code search</span>
+            </button>
+            <button type="button" class="qa-card qa-card-mcp" data-action="servicenow-geral">
+              <span class="qa-title">ServiceNow</span>
+              <span class="qa-desc">Incidentes, tickets, status</span>
+            </button>
+            <button type="button" class="qa-card qa-card-mcp" data-action="datadog-geral">
+              <span class="qa-title">Datadog</span>
+              <span class="qa-desc">Metricas, logs, alertas</span>
+            </button>
+          </div>
+        </div>
         <div class="qa-hint">Capture uma pagina ou anexe arquivos para desbloquear mais acoes.</div>
       </div>
     </div>
@@ -153,6 +280,9 @@
 
     <!-- Context suggestions (chips dinamicos) -->
     <div id="contextSuggestions" class="context-suggestions"></div>
+
+    <!-- MCP Agent selector (skill routing por clique) -->
+    <div id="mcpSelector" class="mcp-selector"></div>
 
     <!-- Input area -->
     <div class="input-area">
