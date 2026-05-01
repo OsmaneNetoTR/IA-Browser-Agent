@@ -434,6 +434,79 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  // Handler generico CDP — executa comandos e coleta eventos via chrome.debugger
+  if (message.type === "CAPTURE_CDP") {
+    const tabId = message.tabId;
+    const enableDomains = message.enableDomains || [];
+    const commands = message.commands || [];
+    const listenEvents = message.listenEvents || [];
+    const duration = message.duration || 0;
+    if (!tabId) { sendResponse({ error: "Sem tabId" }); return true; }
+
+    const target = { tabId: tabId };
+    const collectedEvents = [];
+    const MAX_EVENTS = message.maxEvents || 500;
+
+    function onEvent(source, method, params) {
+      if (source.tabId !== tabId) return;
+      if (collectedEvents.length >= MAX_EVENTS) return;
+      if (listenEvents.length === 0 || listenEvents.indexOf(method) !== -1) {
+        collectedEvents.push({ method: method, params: params });
+      }
+    }
+
+    if (listenEvents.length > 0) {
+      chrome.debugger.onEvent.addListener(onEvent);
+    }
+
+    chrome.debugger.attach(target, "1.3", () => {
+      if (chrome.runtime.lastError) {
+        chrome.debugger.onEvent.removeListener(onEvent);
+        sendResponse({ error: chrome.runtime.lastError.message });
+        return;
+      }
+
+      // Enable all requested domains
+      var enablePromises = enableDomains.map(function(domain) {
+        return new Promise(function(r) {
+          chrome.debugger.sendCommand(target, domain + ".enable", {}, function(res) { r(res); });
+        });
+      });
+
+      Promise.all(enablePromises).then(function() {
+        // Execute all commands sequentially
+        var cmdResults = [];
+        var chain = Promise.resolve();
+        commands.forEach(function(cmd) {
+          chain = chain.then(function() {
+            return new Promise(function(r) {
+              chrome.debugger.sendCommand(target, cmd.method, cmd.params || {}, function(res) {
+                cmdResults.push({ method: cmd.method, result: res, error: chrome.runtime.lastError ? chrome.runtime.lastError.message : null });
+                r();
+              });
+            });
+          });
+        });
+
+        chain.then(function() {
+          function finish() {
+            chrome.debugger.onEvent.removeListener(onEvent);
+            chrome.debugger.detach(target, function() {
+              sendResponse({ commands: cmdResults, events: collectedEvents });
+            });
+          }
+          if (duration > 0) {
+            setTimeout(finish, duration);
+          } else {
+            finish();
+          }
+        });
+      });
+    });
+
+    return true;
+  }
+
   // Proxy de API — roteia fetch pelo service worker para evitar CORS
   if (message.type === "API_REQUEST") {
     const { url, method, headers, body } = message;
@@ -480,7 +553,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return;
         }
 
-        sendResponse({ data: data || rawText, status: status, payloadSize: payloadSize, isJson: !!data });
+        var respHeaders = {};
+        var mcpSid = res.headers.get("mcp-session-id");
+        if (mcpSid) respHeaders["mcp-session-id"] = mcpSid;
+
+        sendResponse({ data: data || rawText, status: status, payloadSize: payloadSize, isJson: !!data, respHeaders: respHeaders });
       })
       .catch((err) => {
         clearTimeout(timeout);

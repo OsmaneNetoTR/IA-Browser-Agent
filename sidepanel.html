@@ -60,6 +60,15 @@
       <button type="button" id="btnDevTools" class="btn-devtools-toggle" title="Painel de desenvolvimento">Dev</button>
       <button type="button" id="btnSettings" class="btn-settings" title="Configuracoes">&#9881;</button>
     </div>
+    <div class="context-bar context-bar-cdp" style="display:none" id="cdpBar">
+      <button type="button" id="btnCdpBodies" class="btn-cdp" title="Capturar response bodies das APIs (5s)">Bodies</button>
+      <button type="button" id="btnCdpPerf" class="btn-cdp" title="Metricas de performance e timing">Perf</button>
+      <button type="button" id="btnCdpStorage" class="btn-cdp" title="Cookies, LocalStorage, SessionStorage">Storage</button>
+      <button type="button" id="btnCdpDom" class="btn-cdp" title="DOM snapshot + acessibilidade">DOM</button>
+      <button type="button" id="btnCdpCoverage" class="btn-cdp" title="JS/CSS code coverage">Coverage</button>
+      <button type="button" id="btnCdpMemory" class="btn-cdp" title="Heap usage, DOM nodes, listeners">Memory</button>
+      <button type="button" id="btnCdpDeepScan" class="btn-cdp btn-cdp-deep" title="Deep Scan: captura tudo de uma vez">Deep Scan</button>
+    </div>
     <div id="captureInfo" class="capture-info">Nenhuma captura</div>
 
     <!-- Settings panel (hidden by default) -->
@@ -151,9 +160,11 @@
           <button type="button" id="btnDecodeToken" class="dt-btn">Decodificar</button>
         </div>
       </div>
-      <div class="dt-section">
-        <div class="dt-section-header">Network Requests <span id="dtNetCount" class="dt-count"></span></div>
-        <div id="dtNetworkList" class="dt-network-list"></div>
+      <div class="dt-section dt-section-collapsible">
+        <div class="dt-section-header dt-section-toggle" id="dtNetToggle">
+          <span class="dt-toggle-arrow">&#9654;</span> Network Requests <span id="dtNetCount" class="dt-count"></span>
+        </div>
+        <div id="dtNetworkList" class="dt-network-list" style="display:none"></div>
       </div>
       <div class="dt-section">
         <div class="dt-section-header">API Explorer</div>
@@ -180,6 +191,10 @@
           <button type="button" id="btnBatchTest" class="dt-btn dt-btn-m365" title="Testa TODOS os nomes de parametro automaticamente">Auto-Descobrir Parametro</button>
         </div>
         <pre id="dtMcpTestLog" class="dt-code dt-test-log"></pre>
+      </div>
+      <div class="dt-section dt-section-cdp" id="dtCdpSection" style="display:none">
+        <div class="dt-section-header">CDP Advanced Capture <span id="dtCdpCount" class="dt-count"></span></div>
+        <pre id="dtCdpResults" class="dt-code dt-cdp-results"></pre>
       </div>
     </div>
 
@@ -257,17 +272,84 @@
         <div class="qa-category">
           <div class="qa-category-title"><span class="qa-cat-icon">&#128279;</span> MCP Skills</div>
           <div class="qa-cards">
-            <button type="button" class="qa-card qa-card-mcp" data-action="github-geral">
+            <button type="button" class="qa-card qa-card-github" data-action="github-geral">
               <span class="qa-title">GitHub</span>
               <span class="qa-desc">Repos, issues, PRs, code search</span>
             </button>
-            <button type="button" class="qa-card qa-card-mcp" data-action="servicenow-geral">
+            <button type="button" class="qa-card qa-card-servicenow" data-action="servicenow-geral">
               <span class="qa-title">ServiceNow</span>
               <span class="qa-desc">Incidentes, tickets, status</span>
             </button>
-            <button type="button" class="qa-card qa-card-mcp" data-action="datadog-geral">
+            <button type="button" class="qa-card qa-card-datadog" data-action="datadog-geral">
               <span class="qa-title">Datadog</span>
               <span class="qa-desc">Metricas, logs, alertas</span>
+            </button>
+          </div>
+        </div>
+        <div class="qa-category">
+          <div class="qa-category-title"><span class="qa-cat-icon">&#127919;</span> Custom Support</div>
+          <div class="qa-cards">
+            <button type="button" class="qa-card qa-card-custom" data-action="custom-radar-escalacoes">
+              <span class="qa-title">Radar de Escalacoes</span>
+              <span class="qa-desc">Dashboard de todas as escalacoes abertas</span>
+            </button>
+            <button type="button" class="qa-card qa-card-custom" data-action="custom-base-conhecimento">
+              <span class="qa-title">Base de Conhecimento</span>
+              <span class="qa-desc">Extrai solucoes resolvidas do Teams</span>
+            </button>
+            <button type="button" class="qa-card qa-card-custom" data-action="custom-relatorio-semanal">
+              <span class="qa-title">Relatorio Semanal</span>
+              <span class="qa-desc">KPIs, tendencias e acoes</span>
+            </button>
+            <button type="button" class="qa-card qa-card-custom" data-action="custom-analise-cliente">
+              <span class="qa-title">Analise de Cliente</span>
+              <span class="qa-desc">Historico completo de um cliente</span>
+            </button>
+            <button type="button" class="qa-card qa-card-custom" data-action="custom-email-status">
+              <span class="qa-title">Email de Status</span>
+              <span class="qa-desc">Redige e envia update profissional</span>
+            </button>
+          </div>
+        </div>
+        <div class="qa-category">
+          <div class="qa-category-title"><span class="qa-cat-icon">&#128640;</span> Cross-Platform</div>
+          <div class="qa-cards">
+            <button type="button" class="qa-card qa-card-cross" data-action="cross-relatorio">
+              <span class="qa-title">Relatorio Cross-Platform</span>
+              <span class="qa-desc">ADO + Teams = relatorio consolidado</span>
+            </button>
+            <button type="button" class="qa-card qa-card-cross" data-action="cross-sync-check">
+              <span class="qa-title">Sync ADO-Teams</span>
+              <span class="qa-desc">Gaps entre tickets e discussoes</span>
+            </button>
+            <button type="button" class="qa-card qa-card-cross" data-action="cross-email-status">
+              <span class="qa-title">Status Email</span>
+              <span class="qa-desc">Coleta ADO + Teams e envia email</span>
+            </button>
+            <button type="button" class="qa-card qa-card-cross" data-action="cross-client-health">
+              <span class="qa-title">Client Health Check</span>
+              <span class="qa-desc">ServiceNow + ADO + M365 por cliente</span>
+            </button>
+            <button type="button" class="qa-card qa-card-cross" data-action="cross-escalation-gap">
+              <span class="qa-title">Escalation Gap</span>
+              <span class="qa-desc">Escalacoes SNOW sem cobertura ADO</span>
+            </button>
+            <button type="button" class="qa-card qa-card-cross" data-action="cross-kb-gap">
+              <span class="qa-title">KB Gap Finder</span>
+              <span class="qa-desc">Tickets sem artigo de conhecimento</span>
+            </button>
+          </div>
+        </div>
+        <div class="qa-category">
+          <div class="qa-category-title"><span class="qa-cat-icon">&#128202;</span> Data Viz</div>
+          <div class="qa-cards">
+            <button type="button" class="qa-card qa-card-datawrapper" data-action="dw-criar-grafico">
+              <span class="qa-title">Criar Grafico</span>
+              <span class="qa-desc">Gera grafico a partir de dados</span>
+            </button>
+            <button type="button" class="qa-card qa-card-datawrapper" data-action="cross-visual-dashboard">
+              <span class="qa-title">Dashboard Visual</span>
+              <span class="qa-desc">SNOW + ADO com graficos automaticos</span>
             </button>
           </div>
         </div>
@@ -284,10 +366,14 @@
     <!-- MCP Agent selector (skill routing por clique) -->
     <div id="mcpSelector" class="mcp-selector"></div>
 
+    <!-- Skills panel (menu flutuante de acoes rapidas) -->
+    <div id="skillsPanel" class="skills-panel"></div>
+
     <!-- Input area -->
     <div class="input-area">
       <input type="file" id="fileInput" multiple hidden accept=".txt,.csv,.json,.xml,.html,.md,.log,.js,.ts,.py,.java,.css,.sql,.yml,.yaml,.pdf,.png,.jpg,.jpeg,.gif,.webp,.bmp,.svg,.c,.cpp,.go,.rs,.rb,.php">
       <button type="button" id="btnFile" class="btn-file" title="Anexar arquivo, imagem ou PDF">&#128206;</button>
+      <button type="button" id="btnSkills" class="btn-skills" title="Habilidades e acoes rapidas">&#9889;</button>
       <textarea id="inputField" class="input-field" placeholder="Digite sua pergunta..." rows="1" disabled></textarea>
       <button type="button" id="btnSend" class="btn-send" disabled>&#9654;</button>
     </div>

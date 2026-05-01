@@ -201,6 +201,234 @@ const QUICK_ACTIONS = [
     requires: "page_or_file",
     directSend: false,
     placeholder: "[nome do servico]"
+  },
+  // --- Custom Support (Tech-CM Atendimento) ---
+  {
+    id: "custom-radar-escalacoes",
+    category: "custom",
+    title: "Radar de Escalacoes",
+    targetWorkflow: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    prompt: "Voce e um analista de suporte do time Custom (Tech-CM Atendimento) da Thomson Reuters. Preciso de um RADAR COMPLETO DE ESCALACOES.\n\nExecute as seguintes acoes usando as ferramentas disponiveis:\n\n1. Use list_joined_teams para listar meus times\n2. Para cada time relacionado a suporte (Tech-CM, Custom, DoItAuto), use list_team_channels e get_channel_messages para ler as mensagens dos ultimos 7 dias\n3. Identifique TODAS as escalacoes (CC, referral, tickets GSI/ADO, pedidos de TechCM)\n\nCom os dados, gere um DASHBOARD em formato tabela:\n\n| # | Cliente | Problema | Status | Responsavel | Dias aberto | Prioridade |\n\nDepois adicione:\n- **Resumo executivo**: quantas escalacoes abertas, media de dias, top 3 clientes\n- **Alertas criticos**: escalacoes com mais de 3 dias sem resposta\n- **Padroes detectados**: tipos de erro mais comuns, clientes recorrentes\n- **Recomendacao de priorizacao**: ordene por urgencia (PROD > QA, muitos usuarios > poucos)\n\nSeja concreto — use nomes reais, datas reais, dados reais das mensagens.",
+    requires: "none",
+    directSend: true
+  },
+  {
+    id: "custom-base-conhecimento",
+    category: "custom",
+    title: "Base de Conhecimento",
+    targetWorkflow: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    prompt: "Voce e um engenheiro de conhecimento do time Custom (Tech-CM Atendimento) da Thomson Reuters. Preciso que voce construa uma BASE DE CONHECIMENTO a partir das conversas do Teams.\n\nExecute:\n1. Use list_joined_teams e list_team_channels para encontrar os canais de suporte\n2. Use get_channel_messages para ler mensagens dos ultimos 7-14 dias\n3. Identifique TODOS os problemas que foram RESOLVIDOS\n\nPara cada problema resolvido, crie uma entrada estruturada:\n\n### [Cliente] — [Titulo do Problema]\n- **Data:** quando ocorreu\n- **Reportado por:** quem abriu\n- **Resolvido por:** quem resolveu\n- **Sintoma:** o que o cliente via\n- **Causa raiz:** o que realmente estava errado\n- **Solucao:** passo a passo do que foi feito\n- **Tempo de resolucao:** quanto demorou\n- **Palavras-chave:** tags para busca futura\n\nNo final, adicione:\n- **Top 5 problemas mais frequentes** com solucao padrao\n- **Sugestao de automacao**: quais problemas poderiam ser resolvidos com scripts/bots\n- **Gaps de documentacao**: problemas que nao tem solucao documentada\n\nUse dados reais das mensagens. Isto sera usado como referencia pelo time.",
+    requires: "none",
+    directSend: true
+  },
+  {
+    id: "custom-relatorio-semanal",
+    category: "custom",
+    title: "Relatorio Semanal",
+    targetWorkflow: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    prompt: "Voce e o assistente de gestao do time Custom (Tech-CM Atendimento) da Thomson Reuters. Gere um RELATORIO SEMANAL EXECUTIVO para apresentar a lideranca.\n\nExecute:\n1. Use list_joined_teams e list_team_channels para mapear os canais relevantes\n2. Use get_channel_messages para ler mensagens dos ultimos 7 dias de TODOS os canais de suporte\n3. Se possivel, use search_emails para buscar emails com assunto contendo 'escalacao', 'CC', 'urgente', 'critical' da ultima semana\n4. Use search_calendar_events para listar reunioes de alinhamento/escalacao\n\nGere o relatorio no seguinte formato:\n\n# Relatorio Semanal — Custom Support\n**Periodo:** [data inicio] a [data fim]\n\n## KPIs da Semana\n| Metrica | Valor | Tendencia |\n|---------|-------|-----------|\n| Escalacoes abertas | X | seta |\n| Escalacoes resolvidas | X | seta |\n| Tempo medio de resolucao | Xh | seta |\n| Clientes atendidos | X | |\n| SLA cumprido | X% | |\n\n## Top 5 Escalacoes Criticas\n(detalhes de cada uma)\n\n## Clientes com Maior Volume\n(tabela com ranking)\n\n## Padroes e Tendencias\n(analise de tipos de problema recorrentes)\n\n## Riscos e Alertas\n(problemas que podem escalar na proxima semana)\n\n## Acoes Recomendadas\n(priorizadas por impacto)\n\nUse APENAS dados reais extraidos das mensagens e emails. Nao invente numeros.",
+    requires: "none",
+    directSend: true
+  },
+  {
+    id: "custom-analise-cliente",
+    category: "custom",
+    title: "Analise de Cliente",
+    targetWorkflow: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    prompt: "Voce e um analista de suporte do time Custom (Tech-CM Atendimento). Preciso de uma ANALISE COMPLETA de um cliente especifico.\n\nCliente: [nome do cliente — ex: Volvo, Siemens, Cargill, Dell]\n\nExecute:\n1. Use get_channel_messages nos canais de suporte para buscar TODAS as mencoes deste cliente nos ultimos 30 dias\n2. Se possivel, use search_emails para buscar emails relacionados a este cliente\n3. Compile TODOS os incidentes, escalacoes e interacoes\n\nGere:\n\n# Analise de Cliente — [Nome]\n\n## Historico de Incidentes (ultimos 30 dias)\n| Data | Problema | Severidade | Status | Resolvido por | Tempo |\n\n## Metricas\n- Total de incidentes: X\n- Abertos: X | Resolvidos: X\n- Tempo medio de resolucao: Xh\n- Tipo mais comum: [categoria]\n- Tendencia: melhorando/piorando/estavel\n\n## Padroes Identificados\n- Problemas recorrentes (mesmo tipo)\n- Horarios de pico (quando mais reportam)\n- Pessoas-chave do lado do cliente\n- Pessoas-chave do nosso lado que resolvem\n\n## Risco\n- Score de risco: Alto/Medio/Baixo\n- Justificativa\n\n## Recomendacoes\n- Acoes preventivas\n- Sugestoes de automacao\n- Melhorias de processo\n\nUse dados reais.",
+    requires: "none",
+    directSend: false,
+    placeholder: "[nome do cliente — ex: Volvo, Siemens, Cargill, Dell]"
+  },
+  {
+    id: "custom-email-status",
+    category: "custom",
+    title: "Email de Status",
+    targetWorkflow: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    prompt: "Voce e um assistente de comunicacao do time Custom (Tech-CM Atendimento). Preciso enviar um email de status/update sobre escalacoes.\n\nDestinatario: [email do destinatario]\nContexto: [descreva — ex: update semanal para o gerente, status de escalacao para o cliente, etc]\n\nExecute:\n1. Primeiro, leia as mensagens recentes do Teams (get_channel_messages) para coletar os dados reais\n2. Com base nos dados, redija um email profissional, claro e objetivo\n3. Use send_email para enviar\n\nO email deve ter:\n- Assunto claro e descritivo\n- Saudacao profissional\n- Resumo executivo (2-3 linhas)\n- Detalhes organizados (tabela ou bullets)\n- Proximos passos / acoes pendentes\n- Encerramento cordial\n\nTom: profissional, objetivo, proativo. Idioma: Portugues do Brasil.",
+    requires: "none",
+    directSend: false,
+    placeholder: "[email do destinatario] e [contexto — ex: update semanal para o gerente]"
+  }
+];
+
+// --- Multi-Agent Orchestration Actions (cross-platform: ADO + M365) ---
+const MULTI_AGENT_ACTIONS = [
+  {
+    id: "cross-relatorio",
+    category: "cross",
+    title: "Relatorio Cross-Platform",
+    desc: "ADO work items + Teams = relatorio consolidado",
+    directSend: true,
+    requires: "none",
+    steps: [
+      {
+        agent: "689f22d1-0617-44cf-9845-57e2af81fb31",
+        label: "Lendo Azure DevOps...",
+        prompt: "Liste TODOS os work items dos ultimos 7 dias. Para cada item inclua: ID, titulo, tipo (Bug/Task/User Story/Feature), estado atual, atribuido a quem, data de criacao, e iteracao/sprint. Se houver projeto configurado, filtre por ele. Formate como tabela Markdown ordenada por estado (Active > New > Resolved > Closed)."
+      },
+      {
+        agent: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+        label: "Lendo Microsoft Teams...",
+        prompt: "Use list_joined_teams para listar meus times, depois list_team_channels para encontrar canais de suporte/atendimento/custom. Use get_channel_messages para ler mensagens dos ultimos 7 dias. Identifique: escalacoes abertas, problemas reportados, status updates, e mencionamentos de tickets/work items."
+      },
+      {
+        agent: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+        label: "Gerando relatorio consolidado...",
+        prompt: "Com base nos dados coletados do Azure DevOps e do Microsoft Teams abaixo, gere um RELATORIO SEMANAL CONSOLIDADO CROSS-PLATFORM para o time Tech-CM Custom Support:\n\n{previousResults}\n\n## Formato do relatorio:\n1. **Resumo Executivo** (3-5 linhas)\n2. **KPIs da Semana** (tabela: Work Items criados/resolvidos/pendentes, Escalacoes Teams, Tempo medio)\n3. **Cruzamento ADO x Teams** — itens do ADO mencionados no Teams, e discussoes do Teams sem ticket ADO\n4. **Top 5 Escalacoes Criticas** (prioridade, dias aberto, responsavel)\n5. **Tendencias e Padroes** (clientes recorrentes, tipos de problema frequentes)\n6. **Riscos para Proxima Semana**\n7. **Acoes Recomendadas** (bullets objetivos)\n\nIdioma: Portugues do Brasil. Tom: executivo, objetivo, data-driven."
+      }
+    ]
+  },
+  {
+    id: "cross-sync-check",
+    category: "cross",
+    title: "Sync ADO-Teams",
+    desc: "Encontra gaps entre tickets e discussoes",
+    directSend: true,
+    requires: "none",
+    steps: [
+      {
+        agent: "689f22d1-0617-44cf-9845-57e2af81fb31",
+        label: "Lendo work items ADO...",
+        prompt: "Liste TODOS os work items ativos (estados: New, Active, Resolved que nao estejam Closed). Para cada um inclua: ID, titulo, descricao resumida (primeiras 100 chars), tipo, estado, tags, e atribuido a. Formate como tabela Markdown."
+      },
+      {
+        agent: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+        label: "Lendo discussoes Teams...",
+        prompt: "Use list_joined_teams, list_team_channels e get_channel_messages para ler mensagens dos canais de suporte dos ultimos 7 dias. Para cada mensagem relevante, identifique: autor, data, resumo do problema/pedido, se menciona um ticket/ID, e o status aparente (aberto, resolvido, aguardando)."
+      },
+      {
+        agent: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+        label: "Analisando gaps e inconsistencias...",
+        prompt: "Compare os dados do Azure DevOps com as discussoes do Microsoft Teams coletados abaixo:\n\n{previousResults}\n\n## Analise de Sincronizacao:\n\n1. **Discussoes no Teams SEM ticket no ADO** — problemas/escalacoes mencionados no Teams que nao tem work item correspondente. Liste cada um com: resumo, autor, data, e RECOMENDACAO (criar Bug? Task? User Story?).\n\n2. **Tickets no ADO SEM discussao no Teams** — work items ativos que nao foram mencionados em nenhum canal. Pode indicar trabalho invisivel ou falta de comunicacao.\n\n3. **Inconsistencias de Status** — work items marcados como Resolved no ADO mas com discussao aberta no Teams (ou vice-versa).\n\n4. **Score de Sincronizacao** — percentual de alinhamento ADO/Teams (quantos itens estao em ambos vs total).\n\n5. **Acoes Recomendadas** — bullets objetivos para corrigir os gaps encontrados.\n\nIdioma: Portugues do Brasil."
+      }
+    ]
+  },
+  {
+    id: "cross-email-status",
+    category: "cross",
+    title: "Status Email Cross-Platform",
+    desc: "Coleta ADO + Teams e envia email",
+    directSend: false,
+    requires: "none",
+    placeholder: "[email do destinatario]",
+    steps: [
+      {
+        agent: "689f22d1-0617-44cf-9845-57e2af81fb31",
+        label: "Coletando dados Azure DevOps...",
+        prompt: "Liste work items dos ultimos 7 dias com: ID, titulo, tipo, estado, atribuido a. Inclua contagem por estado (New, Active, Resolved, Closed) e por tipo (Bug, Task, User Story)."
+      },
+      {
+        agent: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+        label: "Lendo Teams, consolidando e enviando email...",
+        prompt: "Execute em sequencia:\n\n1. Leia mensagens dos canais de suporte do Teams (ultimos 7 dias) usando list_joined_teams + list_team_channels + get_channel_messages\n\n2. Com base nos dados do ADO e do Teams abaixo, redija um email de status profissional:\n\n{previousResults}\n\n3. Use send_email para enviar para: {emailTo}\n\nAssunto: Status Report Semanal - Tech-CM Custom Support\n\nFormato do email:\n- Saudacao profissional\n- Resumo executivo (2-3 linhas)\n- KPIs: work items criados/resolvidos, escalacoes ativas, tempo medio\n- Top escalacoes criticas (tabela)\n- Cruzamento ADO x Teams (pontos de atencao)\n- Proximos passos e riscos\n- Encerramento cordial\n\nTom: profissional, objetivo, proativo. Idioma: Portugues do Brasil."
+      }
+    ]
+  },
+  {
+    id: "cross-client-health",
+    category: "cross",
+    title: "Client Health Check",
+    desc: "ServiceNow + ADO + M365 — saude completa do cliente",
+    directSend: false,
+    requires: "none",
+    placeholder: "[nome do cliente — ex: Volvo, Siemens, Cargill]",
+    steps: [
+      {
+        agent: "3b988423-8cae-4e21-aea2-7ebacb6ce09c",
+        label: "Buscando tickets ServiceNow...",
+        prompt: "Busque todos os incidentes e tickets relacionados ao cliente {clientName}. Para cada um inclua: numero do ticket, descricao resumida, prioridade (P1-P5), estado atual (New/In Progress/Resolved/Closed), atribuido a quem, data de abertura, e status do SLA (dentro/violado). Ordene por prioridade (P1 primeiro). Se nao encontrar pelo nome exato, tente variantes ou empresa-pai."
+      },
+      {
+        agent: "689f22d1-0617-44cf-9845-57e2af81fb31",
+        label: "Buscando work items ADO...",
+        prompt: "Busque work items que mencionem o cliente {clientName} no titulo, descricao ou tags. Inclua: ID, titulo, tipo (Bug/Task/User Story), estado (New/Active/Resolved/Closed), atribuido a, sprint atual. Busque tambem por variantes do nome. Formate como tabela Markdown."
+      },
+      {
+        agent: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+        label: "Gerando relatorio de saude do cliente...",
+        prompt: "Com base nos dados coletados do ServiceNow e Azure DevOps abaixo, gere um RELATORIO DE SAUDE DO CLIENTE para o time Tech-CM Custom Support:\n\n{previousResults}\n\n## Formato do relatorio:\n1. **Resumo Executivo** (3-5 linhas — visao geral da saude do cliente)\n2. **Dashboard ServiceNow** (tabela: tickets abertos por prioridade, SLA status, tempo medio aberto)\n3. **Dashboard ADO** (tabela: work items por tipo e estado, sprint coverage)\n4. **Cruzamento SNOW x ADO** — tickets ServiceNow com/sem work item ADO correspondente, work items sem ticket associado\n5. **Score de Saude** — nota de 1-10 com justificativa (baseado em: volume de tickets, SLAs, cobertura ADO, tendencia)\n6. **Riscos Identificados** (bullets com impacto e probabilidade)\n7. **Acoes Recomendadas** (priorizadas: urgente, importante, melhoria)\n\nIdioma: Portugues do Brasil. Tom: executivo, data-driven."
+      }
+    ]
+  },
+  {
+    id: "cross-escalation-gap",
+    category: "cross",
+    title: "Escalation Gap Detector",
+    desc: "Encontra escalacoes ServiceNow sem cobertura no ADO",
+    directSend: true,
+    requires: "none",
+    steps: [
+      {
+        agent: "3b988423-8cae-4e21-aea2-7ebacb6ce09c",
+        label: "Buscando escalacoes ServiceNow...",
+        prompt: "Liste todos os incidentes escalados (prioridade P1 e P2) dos ultimos 7 dias. Para cada um inclua: numero do incidente, descricao resumida, prioridade, estado atual, atribuido a, data de abertura, cliente/empresa afetado, e grupo de atribuicao. Ordene por prioridade e depois por data (mais antigo primeiro). Se possivel, inclua tambem incidentes com flag de escalation ativo."
+      },
+      {
+        agent: "689f22d1-0617-44cf-9845-57e2af81fb31",
+        label: "Buscando work items ativos ADO...",
+        prompt: "Liste TODOS os work items com estado Active ou New. Para cada um inclua: ID, titulo, tipo (Bug/Task/User Story/Feature), estado, tags, atribuido a, sprint. Formate como tabela Markdown ordenada por tipo."
+      },
+      {
+        agent: "689f22d1-0617-44cf-9845-57e2af81fb31",
+        label: "Cruzando escalacoes com work items...",
+        prompt: "Compare os dados do ServiceNow (escalacoes P1/P2) com os work items do Azure DevOps coletados abaixo:\n\n{previousResults}\n\n## Analise de Cobertura de Escalacoes:\n\n1. **Escalacoes SEM work item ADO** — Para cada escalacao ServiceNow, verifique se existe um work item no ADO que enderece o problema (por titulo, descricao ou tags similares). Liste as orfas com: numero SNOW, descricao, prioridade, dias aberto, e RECOMENDACAO (criar Bug? Task? urgencia?).\n\n2. **Work items SEM escalacao** — Work items ativos que parecem relacionados a incidentes mas nao tem escalacao SNOW associada. Pode indicar trabalho proativo.\n\n3. **Score de Cobertura** — percentual de escalacoes com work item ADO correspondente.\n\n4. **Matriz de Risco** — Escalacoes P1 sem cobertura ADO sao risco critico. P2 sem cobertura sao risco alto.\n\n5. **Acoes Imediatas** — Top 5 acoes priorizadas para fechar os gaps.\n\nIdioma: Portugues do Brasil. Tom: objetivo, acionavel."
+      }
+    ]
+  },
+  {
+    id: "cross-kb-gap",
+    category: "cross",
+    title: "KB Gap Finder",
+    desc: "Identifica temas com tickets mas sem documentacao",
+    directSend: true,
+    requires: "none",
+    steps: [
+      {
+        agent: "3b988423-8cae-4e21-aea2-7ebacb6ce09c",
+        label: "Analisando categorias de incidentes...",
+        prompt: "Analise os incidentes dos ultimos 30 dias e agrupe por categoria e subcategoria. Para cada grupo, forneca: nome da categoria, subcategoria, quantidade de incidentes, prioridade media, e exemplos de descricoes (2-3 por grupo). Liste as top 15 categorias por volume. Inclua tambem a tendencia (crescendo, estavel, diminuindo) se possivel."
+      },
+      {
+        agent: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+        label: "Buscando knowledge base no SharePoint...",
+        prompt: "Use search_sharepoint para buscar artigos de knowledge base, wikis, documentacao tecnica, e guias do time. Busque por termos como: 'knowledge base', 'KB', 'troubleshooting', 'guia', 'procedimento', 'how to', 'solucao'. Liste os resultados encontrados com: titulo, URL, data de modificacao, e um resumo do conteudo (1-2 linhas)."
+      },
+      {
+        agent: "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+        label: "Identificando gaps de documentacao...",
+        prompt: "Compare as categorias de incidentes do ServiceNow com os artigos de knowledge base encontrados no SharePoint:\n\n{previousResults}\n\n## Analise de Gaps de Knowledge Base:\n\n1. **Temas SEM documentacao** — Categorias de incidentes frequentes que nao tem artigo KB correspondente. Para cada gap: tema, volume de tickets, impacto estimado (quantos tickets poderiam ser evitados), e esforco para criar doc (baixo/medio/alto).\n\n2. **Documentacao possivelmente desatualizada** — Temas onde ha artigos mas tickets continuam crescendo. O artigo pode estar incompleto ou desatualizado.\n\n3. **Score de Cobertura KB** — percentual de categorias com documentacao vs total.\n\n4. **ROI estimado** — Para cada artigo recomendado, estime quantos tickets/mes poderia evitar.\n\n5. **Plano de Acao Priorizado** — Top 5 artigos a criar/atualizar, ordenados por impacto.\n\nIdioma: Portugues do Brasil. Tom: analitico, orientado a resultados."
+      }
+    ]
+  },
+  {
+    id: "cross-visual-dashboard",
+    category: "cross",
+    title: "Dashboard Visual",
+    desc: "ServiceNow + ADO + graficos DataWrapper",
+    directSend: true,
+    requires: "none",
+    steps: [
+      {
+        agent: "3b988423-8cae-4e21-aea2-7ebacb6ce09c",
+        label: "Coletando metricas ServiceNow...",
+        prompt: "Gere um resumo NUMERICO dos incidentes dos ultimos 7 dias. Inclua: total de incidentes, contagem por prioridade (P1, P2, P3, P4, P5), contagem por estado (New, In Progress, Resolved, Closed), taxa de SLA cumprido vs violado, MTTR medio (Mean Time to Resolve em horas), e top 5 categorias por volume com contagem. Formate os numeros de forma clara — serao usados para gerar graficos."
+      },
+      {
+        agent: "689f22d1-0617-44cf-9845-57e2af81fb31",
+        label: "Coletando metricas ADO...",
+        prompt: "Gere um resumo NUMERICO dos work items dos ultimos 7 dias. Inclua: total de work items, contagem por tipo (Bug, Task, User Story, Feature), contagem por estado (New, Active, Resolved, Closed), velocity do sprint (itens concluidos vs planejados), bugs criados vs resolvidos na semana, e contagem por atribuido (top 5). Formate os numeros de forma clara — serao usados para gerar graficos."
+      },
+      {
+        agent: DEFAULT_WORKFLOW_ID,
+        label: "Gerando especificacoes de graficos...",
+        prompt: "Com base nos dados numericos coletados do ServiceNow e ADO abaixo, gere especificacoes de graficos em formato JSON.\n\n{previousResults}\n\nGere EXATAMENTE este formato JSON (sem texto antes/depois, APENAS o JSON):\n\n```json\n[\n  {\n    \"title\": \"Incidentes por Prioridade\",\n    \"type\": \"d3-bars\",\n    \"data\": [[\"Prioridade\", \"Quantidade\"], [\"P1\", 5], [\"P2\", 12]]\n  },\n  {\n    \"title\": \"Work Items por Estado\",\n    \"type\": \"d3-bars\",\n    \"data\": [[\"Estado\", \"Quantidade\"], [\"New\", 3], [\"Active\", 8]]\n  }\n]\n```\n\nGere 4-6 graficos cobrindo: incidentes por prioridade (d3-bars), incidentes por estado (d3-bars), work items por tipo (d3-bars), bugs criados vs resolvidos (d3-bars), SLA compliance (d3-bars). Use os NUMEROS REAIS dos dados. Tipos validos: d3-bars, d3-lines, d3-pies, column-chart."
+      },
+      {
+        directMcp: "datawrapper",
+        label: "Criando graficos no DataWrapper..."
+      }
+    ]
   }
 ];
 
@@ -210,7 +438,11 @@ let pageContext = null;
 let conversationId = null;
 let mcpConversationIds = {};      // per-agent conversation IDs (nao interfere na chain principal)
 let pendingTargetWorkflow = null; // sticky: set por MCP selector ou Quick Action, persiste ate o usuario trocar
+let pendingMultiAgentAction = null; // set quando multi-agent non-directSend preenche input
+let lastUserQueryText = "";          // armazena ultima pergunta para re-envio via MCP recommendation
 let isProcessing = false;
+let _stopRequested = false;
+let _activeWs = null;
 
 // OCR state
 let ocrWorker = null;
@@ -256,6 +488,22 @@ let consoleLogs = null;
 let networkLogs = null;
 let wsFrames = null;
 let uploadedFiles = []; // { name, size, content, ext }
+
+// CDP Advanced Capture state
+let cdpResponseBodies = null;
+let cdpPerformance = null;
+let cdpStorage = null;
+let cdpDom = null;
+let cdpCoverage = null;
+let cdpMemory = null;
+let cdpAutoCapturing = false;
+
+// Context dedup: track what was already sent in this conversation to avoid bloating history
+var _sentCtx = { static: false, pageUrl: null, consoleCnt: 0, networkCnt: 0, wsCnt: 0, cdp: {} };
+
+// Skills panel DOM
+const btnSkills = document.getElementById("btnSkills");
+const skillsPanel = document.getElementById("skillsPanel");
 
 // File upload DOM
 const btnFile = document.getElementById("btnFile");
@@ -318,6 +566,19 @@ async function init() {
   btnNetwork.addEventListener("click", captureNetwork);
   btnWebSocket.addEventListener("click", captureWebSocket);
   document.getElementById("btnMcpProbe").addEventListener("click", runMcpProbeInChat);
+
+  // CDP Advanced buttons
+  var cdpBar = document.getElementById("cdpBar");
+  btnDevTools.addEventListener("click", function() {
+    cdpBar.style.display = cdpBar.style.display === "none" ? "flex" : "none";
+  });
+  document.getElementById("btnCdpBodies").addEventListener("click", captureCdpBodies);
+  document.getElementById("btnCdpPerf").addEventListener("click", captureCdpPerformance);
+  document.getElementById("btnCdpStorage").addEventListener("click", captureCdpStorage);
+  document.getElementById("btnCdpDom").addEventListener("click", captureCdpDom);
+  document.getElementById("btnCdpCoverage").addEventListener("click", captureCdpCoverage);
+  document.getElementById("btnCdpMemory").addEventListener("click", captureCdpMemory);
+  document.getElementById("btnCdpDeepScan").addEventListener("click", captureCdpDeepScan);
   btnNewChat.addEventListener("click", startNewChat);
   btnSettingsCreds.addEventListener("click", saveCredentialsFromSettings);
   btnHistory.addEventListener("click", toggleHistoryPanel);
@@ -358,6 +619,18 @@ async function init() {
   } else {
     addSystemMsg("[DEBUG] ERRO: devToolsPanel NAO encontrado!");
   }
+  var dtNetToggle = document.getElementById("dtNetToggle");
+  if (dtNetToggle) {
+    dtNetToggle.addEventListener("click", function() {
+      var list = document.getElementById("dtNetworkList");
+      var arrow = dtNetToggle.querySelector(".dt-toggle-arrow");
+      if (list) {
+        var show = list.style.display === "none";
+        list.style.display = show ? "" : "none";
+        if (arrow) arrow.textContent = show ? "\u25BC" : "\u25B6";
+      }
+    });
+  }
   document.getElementById("btnExport").addEventListener("click", exportConversation);
 
   // Quick Actions — delegated click on qa-cards
@@ -379,6 +652,29 @@ async function init() {
     if (copyBtn) {
       const aiMsg = copyBtn.closest(".ai-msg");
       if (aiMsg) copyAiMessage(copyBtn, aiMsg);
+    }
+    // Botao de baixar resposta da IA como Markdown
+    const dlAiBtn = e.target.closest(".btn-download-ai");
+    if (dlAiBtn) {
+      const aiMsg = dlAiBtn.closest(".ai-msg");
+      if (aiMsg) downloadAiMessage(dlAiBtn, aiMsg);
+    }
+  });
+
+  // Skills panel
+  btnSkills.addEventListener("click", toggleSkillsPanel);
+  skillsPanel.addEventListener("click", function(e) {
+    var card = e.target.closest(".sk-card");
+    if (card && card.dataset.action) {
+      skillsPanel.classList.remove("open");
+      btnSkills.classList.remove("active");
+      executeQuickAction(card.dataset.action);
+    }
+  });
+  document.addEventListener("click", function(e) {
+    if (skillsPanel.classList.contains("open") && !skillsPanel.contains(e.target) && e.target !== btnSkills) {
+      skillsPanel.classList.remove("open");
+      btnSkills.classList.remove("active");
     }
   });
 
@@ -529,7 +825,7 @@ function restoreConversationToDOM(conv) {
       div.appendChild(content);
       const actions = document.createElement("div");
       actions.className = "ai-msg-actions";
-      actions.innerHTML = '<button type="button" class="btn-copy-ai" title="Copiar resposta">&#128203; Copiar</button>';
+      actions.innerHTML = '<button type="button" class="btn-copy-ai" title="Copiar resposta">&#128203; Copiar</button><button type="button" class="btn-download-ai" title="Baixar como Markdown">&#128229; Baixar</button>';
       div.appendChild(actions);
       chatArea.appendChild(div);
     } else if (msg.type === "system") {
@@ -587,6 +883,10 @@ function startNewChat() {
   chatArea.innerHTML = "";
   uploadedFiles = [];
   pendingTargetWorkflow = null;
+  cdpAutoCapturing = false;
+  cdpResponseBodies = null; cdpPerformance = null; cdpStorage = null;
+  cdpDom = null; cdpCoverage = null; cdpMemory = null;
+  _sentCtx = { static: false, pageUrl: null, consoleCnt: 0, networkCnt: 0, wsCnt: 0, cdp: {} };
   renderFilePreview();
   renderOnboardingActions();
   updateContextSuggestions();
@@ -618,6 +918,7 @@ function switchConversation(id) {
   activeConvId = id;
   uploadedFiles = [];
   pendingTargetWorkflow = null;
+  _sentCtx = { static: false, pageUrl: null, consoleCnt: 0, networkCnt: 0, wsCnt: 0, cdp: {} };
   renderFilePreview();
   restoreConversationToDOM(target);
   renderMcpSelector();
@@ -764,6 +1065,28 @@ function hasContext(requires) {
 }
 
 function executeQuickAction(actionId) {
+  // DataWrapper — formulario direto (sem IA intermediaria)
+  if (actionId === "dw-criar-grafico") {
+    showDataWrapperForm();
+    return;
+  }
+
+  // Multi-agent actions (cross-platform) — delega para orquestrador separado
+  var multiAction = MULTI_AGENT_ACTIONS.find(function(a) { return a.id === actionId; });
+  if (multiAction) {
+    if (multiAction.directSend) {
+      executeMultiAgentAction(actionId);
+    } else {
+      inputField.value = multiAction.placeholder || "";
+      inputField.disabled = false;
+      btnSend.disabled = false;
+      inputField.focus();
+      if (inputField.value) inputField.select();
+      pendingMultiAgentAction = actionId;
+    }
+    return;
+  }
+
   const action = QUICK_ACTIONS.find(a => a.id === actionId);
   if (!action) return;
 
@@ -880,9 +1203,30 @@ function renderOnboardingActions() {
     '<div class="qa-category">' +
       '<div class="qa-category-title"><span class="qa-cat-icon">&#128279;</span> MCP Skills</div>' +
       '<div class="qa-cards">' +
-        '<button type="button" class="qa-card qa-card-mcp" data-action="github-geral"><span class="qa-title">GitHub</span><span class="qa-desc">Repos, issues, PRs, code search</span></button>' +
-        '<button type="button" class="qa-card qa-card-mcp" data-action="servicenow-geral"><span class="qa-title">ServiceNow</span><span class="qa-desc">Incidentes, tickets, status</span></button>' +
-        '<button type="button" class="qa-card qa-card-mcp" data-action="datadog-geral"><span class="qa-title">Datadog</span><span class="qa-desc">Metricas, logs, alertas</span></button>' +
+        '<button type="button" class="qa-card qa-card-github" data-action="github-geral"><span class="qa-title">GitHub</span><span class="qa-desc">Repos, issues, PRs, code search</span></button>' +
+        '<button type="button" class="qa-card qa-card-servicenow" data-action="servicenow-geral"><span class="qa-title">ServiceNow</span><span class="qa-desc">Incidentes, tickets, status</span></button>' +
+        '<button type="button" class="qa-card qa-card-datadog" data-action="datadog-geral"><span class="qa-title">Datadog</span><span class="qa-desc">Metricas, logs, alertas</span></button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="qa-category">' +
+      '<div class="qa-category-title"><span class="qa-cat-icon">&#127919;</span> Custom Support</div>' +
+      '<div class="qa-cards">' +
+        '<button type="button" class="qa-card qa-card-custom" data-action="custom-radar-escalacoes"><span class="qa-title">Radar de Escalacoes</span><span class="qa-desc">Dashboard de todas as escalacoes abertas</span></button>' +
+        '<button type="button" class="qa-card qa-card-custom" data-action="custom-base-conhecimento"><span class="qa-title">Base de Conhecimento</span><span class="qa-desc">Extrai solucoes resolvidas do Teams</span></button>' +
+        '<button type="button" class="qa-card qa-card-custom" data-action="custom-relatorio-semanal"><span class="qa-title">Relatorio Semanal</span><span class="qa-desc">KPIs, tendencias e acoes</span></button>' +
+        '<button type="button" class="qa-card qa-card-custom" data-action="custom-analise-cliente"><span class="qa-title">Analise de Cliente</span><span class="qa-desc">Historico completo de um cliente</span></button>' +
+        '<button type="button" class="qa-card qa-card-custom" data-action="custom-email-status"><span class="qa-title">Email de Status</span><span class="qa-desc">Redige e envia update profissional</span></button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="qa-category">' +
+      '<div class="qa-category-title"><span class="qa-cat-icon">&#128640;</span> Cross-Platform</div>' +
+      '<div class="qa-cards">' +
+        '<button type="button" class="qa-card qa-card-cross" data-action="cross-relatorio"><span class="qa-title">Relatorio Cross-Platform</span><span class="qa-desc">ADO + Teams = relatorio consolidado</span></button>' +
+        '<button type="button" class="qa-card qa-card-cross" data-action="cross-sync-check"><span class="qa-title">Sync ADO-Teams</span><span class="qa-desc">Gaps entre tickets e discussoes</span></button>' +
+        '<button type="button" class="qa-card qa-card-cross" data-action="cross-email-status"><span class="qa-title">Status Email</span><span class="qa-desc">Coleta ADO + Teams e envia email</span></button>' +
+        '<button type="button" class="qa-card qa-card-cross" data-action="cross-client-health"><span class="qa-title">Client Health Check</span><span class="qa-desc">ServiceNow + ADO + M365 por cliente</span></button>' +
+        '<button type="button" class="qa-card qa-card-cross" data-action="cross-escalation-gap"><span class="qa-title">Escalation Gap</span><span class="qa-desc">Escalacoes SNOW sem cobertura ADO</span></button>' +
+        '<button type="button" class="qa-card qa-card-cross" data-action="cross-kb-gap"><span class="qa-title">KB Gap Finder</span><span class="qa-desc">Tickets sem artigo de conhecimento</span></button>' +
       '</div>' +
     '</div>' +
     '<div class="qa-hint">Capture uma pagina ou anexe arquivos para desbloquear mais acoes.</div>';
@@ -903,83 +1247,7 @@ function removeOnboardingIfNeeded() {
 // Contextual suggestions — chips dinamicos baseados no contexto
 function updateContextSuggestions() {
   contextSuggestions.innerHTML = "";
-  const chips = [];
-
-  if (pageContext) {
-    chips.push({ id: "resumir-pagina", icon: "&#128196;", label: "Resumir pagina" });
-    chips.push({ id: "extrair-tarefas", icon: "&#9745;", label: "Extrair tarefas" });
-  }
-
-  if (uploadedFiles.length > 0) {
-    const hasCode = uploadedFiles.some(f =>
-      ["js", "ts", "py", "java", "c", "cpp", "go", "rs", "rb", "php", "cs", "jsx", "tsx"].includes(f.ext)
-    );
-    if (hasCode) {
-      chips.push({ id: "revisar-codigo", icon: "&#128187;", label: "Revisar codigo", customPrompt: "Revise este codigo. Identifique: bugs potenciais, problemas de seguranca, melhorias de performance e sugestoes de boas praticas. Seja especifico com numeros de linha quando possivel." });
-    }
-
-    const hasData = uploadedFiles.some(f => ["csv", "json", "xml", "sql"].includes(f.ext));
-    if (hasData) {
-      chips.push({ id: "analisar-dados", icon: "&#128202;", label: "Analisar dados" });
-    }
-
-    if (!hasCode && !hasData) {
-      chips.push({ id: "resumir-documento", icon: "&#128196;", label: "Resumir documento" });
-    }
-  }
-
-  if (pageContext && uploadedFiles.length > 0) {
-    chips.push({ id: "comparar-info", icon: "&#128260;", label: "Comparar com pagina" });
-  }
-
-  if (pageContext || uploadedFiles.length > 0) {
-    chips.push({ id: "gerar-relatorio", icon: "&#128203;", label: "Gerar relatorio" });
-  }
-
-  // Dev Tools — aparecem quando ha network capturado
-  if (networkLogs && networkLogs.length > 0 && pageContext) {
-    chips.push({ id: "explorar-api", icon: "&#128736;", label: "Explorar API" });
-  }
-
-  // Integracoes MCP — aparecem quando ha erros ou network capturados
-  const hasErrors = (consoleLogs || []).some(l => l.type === "ERROR" || l.type === "REJECTION");
-  const hasFailedRequests = (networkLogs || []).some(l => l.status && l.status >= 400);
-
-  if (hasErrors || hasFailedRequests) {
-    chips.push({ id: "github-criar-issue", icon: "&#128025;", label: "Criar issue" });
-    chips.push({ id: "servicenow-criar-incidente", icon: "&#127384;", label: "Abrir incidente" });
-  }
-  if ((hasErrors || hasFailedRequests) && (pageContext || uploadedFiles.length > 0)) {
-    chips.push({ id: "datadog-correlacionar", icon: "&#128201;", label: "Correlacionar Datadog" });
-  }
-  if (pageContext) {
-    chips.push({ id: "github-revisar-pr", icon: "&#128269;", label: "Revisar PR" });
-  }
-
-  if (chips.length === 0) {
-    contextSuggestions.classList.remove("visible");
-    return;
-  }
-
-  for (const chip of chips) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "ctx-chip";
-    btn.innerHTML = '<span class="ctx-chip-icon">' + chip.icon + '</span>' + chip.label;
-    btn.addEventListener("click", () => {
-      if (chip.customPrompt) {
-        // Acao especial (revisar codigo) — nao esta no QUICK_ACTIONS
-        inputField.value = chip.customPrompt;
-        inputField.disabled = false;
-        btnSend.disabled = false;
-        sendMessage();
-      } else {
-        executeQuickAction(chip.id);
-      }
-    });
-    contextSuggestions.appendChild(btn);
-  }
-  contextSuggestions.classList.add("visible");
+  contextSuggestions.classList.remove("visible");
 }
 
 // --- Credenciais (equivalente ao .env do IAutomator) ---
@@ -1114,6 +1382,7 @@ function saveWorkflowId() {
   }
   currentWorkflowId = wfId;
   conversationId = null; // Reset conversa ao trocar chain
+  _sentCtx = { static: false, pageUrl: null, consoleCnt: 0, networkCnt: 0, wsCnt: 0, cdp: {} };
   chrome.storage.local.set({ workflowId: wfId }, () => {
     workflowStatus.textContent = "Chain: " + wfId.substring(0, 8) + "...";
     addSystemMsg("Chain atualizada! Nova conversa iniciada.");
@@ -1540,6 +1809,30 @@ function startMsalExpiryWatcher() {
   }, 5 * 60 * 1000); // a cada 5 minutos
 }
 
+// Awaitable MSAL token — resolve quando token valido, ou dispara re-auth e aguarda
+function ensureMsalToken(timeoutMs) {
+  if (!timeoutMs) timeoutMs = 300000;
+  return new Promise(function(resolve, reject) {
+    if (msalToken && !isMsalTokenExpired()) {
+      resolve(msalToken);
+      return;
+    }
+    addSystemMsg("Token M365 expirado ou ausente. Iniciando re-autenticacao...", "mcp-config-warn");
+    startMsalLogin();
+    var elapsed = 0;
+    var interval = setInterval(function() {
+      elapsed += 2000;
+      if (msalToken && !isMsalTokenExpired()) {
+        clearInterval(interval);
+        resolve(msalToken);
+      } else if (elapsed >= timeoutMs) {
+        clearInterval(interval);
+        reject(new Error("Timeout aguardando token M365 (" + Math.round(timeoutMs / 1000) + "s)"));
+      }
+    }, 2000);
+  });
+}
+
 function copyTokenToClipboard() {
   if (!token) {
     tokenStatus.textContent = "Sem token";
@@ -1573,6 +1866,105 @@ function toggleGuidePanel() {
       guideContent.innerHTML = buildGuideHTML();
     }
   }
+}
+
+function toggleSkillsPanel() {
+  var isOpen = skillsPanel.classList.toggle("open");
+  btnSkills.classList.toggle("active", isOpen);
+  if (isOpen) {
+    skillsPanel.innerHTML = buildSkillsHTML();
+  }
+}
+
+function buildSkillsHTML() {
+  var cats = [
+    {
+      icon: "&#128196;", title: "Resumos",
+      items: [
+        { id: "resumir-pagina", t: "Resumir pagina", d: "Pontos principais" },
+        { id: "extrair-tarefas", t: "Extrair tarefas", d: "Next steps e prazos" },
+        { id: "resumir-documento", t: "Resumir documento", d: "Objetivo e conclusoes" }
+      ]
+    },
+    {
+      icon: "&#9997;", title: "Redacao",
+      items: [
+        { id: "redigir-email", t: "Redigir email", d: "Profissional e cordial" },
+        { id: "criar-apresentacao", t: "Criar apresentacao", d: "Roteiro slide a slide" },
+        { id: "melhorar-texto", t: "Melhorar texto", d: "Revisao e sugestoes" }
+      ]
+    },
+    {
+      icon: "&#128202;", title: "Analise",
+      items: [
+        { id: "analisar-dados", t: "Analisar dados", d: "Padroes e insights" },
+        { id: "gerar-relatorio", t: "Gerar relatorio", d: "Relatorio executivo" },
+        { id: "comparar-info", t: "Comparar info", d: "Diferencas e semelhancas" }
+      ]
+    },
+    {
+      icon: "&#128736;", title: "Dev Tools",
+      items: [
+        { id: "buscar-workflow", t: "Buscar Workflow", d: "Agents na plataforma" },
+        { id: "explorar-api", t: "Explorar API", d: "Endpoints e schemas" },
+        { id: "debug-avancado", t: "Debug avancado", d: "Analise profunda" }
+      ]
+    },
+    {
+      icon: "&#128279;", title: "MCP Skills",
+      items: [
+        { id: "github-geral", t: "GitHub", d: "Repos, issues, PRs", cls: "github" },
+        { id: "servicenow-geral", t: "ServiceNow", d: "Incidentes, tickets", cls: "servicenow" },
+        { id: "datadog-geral", t: "Datadog", d: "Metricas, logs", cls: "datadog" }
+      ]
+    },
+    {
+      icon: "&#127919;", title: "Custom Support",
+      items: [
+        { id: "custom-radar-escalacoes", t: "Radar Escalacoes", d: "Dashboard escalacoes", cls: "custom" },
+        { id: "custom-base-conhecimento", t: "Base Conhecimento", d: "Solucoes do Teams", cls: "custom" },
+        { id: "custom-relatorio-semanal", t: "Relatorio Semanal", d: "KPIs e tendencias", cls: "custom" },
+        { id: "custom-analise-cliente", t: "Analise Cliente", d: "Historico completo", cls: "custom" },
+        { id: "custom-email-status", t: "Email Status", d: "Envia update", cls: "custom" }
+      ]
+    },
+    {
+      icon: "&#128640;", title: "Cross-Platform",
+      items: [
+        { id: "cross-relatorio", t: "Relatorio Cross", d: "ADO + Teams consolidado", cls: "cross" },
+        { id: "cross-sync-check", t: "Sync ADO-Teams", d: "Gaps tickets vs chat", cls: "cross" },
+        { id: "cross-email-status", t: "Status Email", d: "Coleta tudo e envia", cls: "cross" },
+        { id: "cross-client-health", t: "Client Health", d: "SNOW + ADO + M365 por cliente", cls: "cross" },
+        { id: "cross-escalation-gap", t: "Escalation Gap", d: "SNOW sem cobertura ADO", cls: "cross" },
+        { id: "cross-kb-gap", t: "KB Gap Finder", d: "Tickets sem doc", cls: "cross" }
+      ]
+    },
+    {
+      icon: "&#128202;", title: "Data Viz",
+      items: [
+        { id: "dw-criar-grafico", t: "Criar Grafico", d: "Gera grafico de dados", cls: "datawrapper" },
+        { id: "cross-visual-dashboard", t: "Dashboard Visual", d: "SNOW + ADO + graficos", cls: "datawrapper" }
+      ]
+    }
+  ];
+
+  var html = '<div class="sk-header">Acoes Rapidas</div>';
+  for (var c = 0; c < cats.length; c++) {
+    var cat = cats[c];
+    html += '<div class="sk-category">';
+    html += '<div class="sk-cat-title"><span class="sk-cat-icon">' + cat.icon + '</span> ' + cat.title + '</div>';
+    html += '<div class="sk-items">';
+    for (var i = 0; i < cat.items.length; i++) {
+      var item = cat.items[i];
+      var cls = item.cls ? " sk-card-" + item.cls : "";
+      html += '<button type="button" class="sk-card' + cls + '" data-action="' + item.id + '">';
+      html += '<span class="sk-title">' + item.t + '</span>';
+      html += '<span class="sk-desc">' + item.d + '</span>';
+      html += '</button>';
+    }
+    html += '</div></div>';
+  }
+  return html;
 }
 
 function toggleDevToolsPanel() {
@@ -2090,6 +2482,554 @@ async function captureWebSocket() {
     btnWebSocket.disabled = false;
     btnWebSocket.textContent = "WS";
   }
+}
+
+// --- CDP Advanced Capture Functions ---
+
+function cdpSendCapture(opts) {
+  return new Promise(function(resolve) {
+    chrome.tabs.query({ active: true, currentWindow: true }, function(tabs) {
+      if (!tabs[0]) { resolve({ error: "Nenhuma aba ativa" }); return; }
+      chrome.runtime.sendMessage(Object.assign({ type: "CAPTURE_CDP", tabId: tabs[0].id }, opts), function(res) {
+        resolve(res || { error: "Sem resposta do service worker" });
+      });
+    });
+  });
+}
+
+function cdpShowResult(label, data) {
+  var section = document.getElementById("dtCdpSection");
+  var results = document.getElementById("dtCdpResults");
+  var count = document.getElementById("dtCdpCount");
+  if (section) section.style.display = "";
+  if (count) count.textContent = "(" + label + ")";
+  if (results) {
+    results.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+    results.scrollTop = 0;
+  }
+}
+
+function cdpSetBtn(id, text, disabled) {
+  var btn = document.getElementById(id);
+  if (btn) { btn.textContent = text; btn.disabled = disabled; }
+}
+
+async function captureCdpBodies() {
+  cdpSetBtn("btnCdpBodies", "...", true);
+  try {
+    var res = await cdpSendCapture({
+      enableDomains: ["Network"],
+      listenEvents: ["Network.responseReceived"],
+      commands: [],
+      duration: 5000,
+      maxEvents: 100
+    });
+    if (res.error) { addSystemMsg("Erro Bodies: " + res.error); return; }
+    // Para cada responseReceived, buscar body individualmente
+    var bodies = [];
+    if (res.events && res.events.length > 0) {
+      // Fazer segunda passada para obter bodies
+      var bodyRes = await cdpSendCapture({
+        enableDomains: ["Network"],
+        listenEvents: ["Network.responseReceived", "Network.loadingFinished"],
+        commands: [],
+        duration: 3000,
+        maxEvents: 200
+      });
+      var requestIds = [];
+      if (bodyRes.events) {
+        for (var i = 0; i < bodyRes.events.length; i++) {
+          var ev = bodyRes.events[i];
+          if (ev.method === "Network.responseReceived" && ev.params && ev.params.requestId) {
+            var r = ev.params.response || {};
+            var mime = r.mimeType || "";
+            if (mime.indexOf("json") !== -1 || mime.indexOf("text") !== -1 || mime.indexOf("html") !== -1 || mime.indexOf("xml") !== -1 || mime.indexOf("javascript") !== -1) {
+              requestIds.push({ id: ev.params.requestId, url: r.url || ev.params.requestId, status: r.status || 0, mime: mime });
+            }
+          }
+        }
+      }
+      // Get bodies via separate CDP calls
+      for (var j = 0; j < Math.min(requestIds.length, 20); j++) {
+        try {
+          var bRes = await cdpSendCapture({
+            enableDomains: ["Network"],
+            commands: [{ method: "Network.getResponseBody", params: { requestId: requestIds[j].id } }],
+            duration: 0
+          });
+          var body = "";
+          if (bRes.commands && bRes.commands[0] && bRes.commands[0].result) {
+            body = bRes.commands[0].result.body || "";
+            if (bRes.commands[0].result.base64Encoded) body = "[base64, " + body.length + " chars]";
+          }
+          bodies.push({ url: requestIds[j].url, status: requestIds[j].status, mime: requestIds[j].mime, body: body.substring(0, 10000) });
+        } catch (e) { /* skip failed body fetches */ }
+      }
+    }
+    cdpResponseBodies = bodies.length > 0 ? bodies : null;
+    var summary = bodies.length + " response bodies captured";
+    cdpShowResult("Bodies: " + bodies.length, summary + "\n\n" + bodies.map(function(b) {
+      return "[" + b.status + "] " + b.url + " (" + b.mime + ")\n" + b.body.substring(0, 500) + (b.body.length > 500 ? "..." : "");
+    }).join("\n\n---\n\n"));
+    updateCaptureInfo();
+    addSystemMsg("Response Bodies: " + bodies.length + " capturados");
+  } catch (e) {
+    addSystemMsg("Erro Bodies: " + e.message);
+  } finally {
+    cdpSetBtn("btnCdpBodies", "Bodies", false);
+  }
+}
+
+async function captureCdpPerformance() {
+  cdpSetBtn("btnCdpPerf", "...", true);
+  try {
+    var res = await cdpSendCapture({
+      enableDomains: ["Performance", "Runtime"],
+      commands: [
+        { method: "Performance.getMetrics", params: {} },
+        { method: "Runtime.evaluate", params: { expression: "JSON.stringify(performance.getEntriesByType('navigation')[0])", returnByValue: true } },
+        { method: "Runtime.evaluate", params: { expression: "JSON.stringify(performance.getEntriesByType('resource').slice(0,30).map(r=>({name:r.name.split('/').pop()||r.name,dur:Math.round(r.duration),size:r.transferSize||0,type:r.initiatorType})))", returnByValue: true } }
+      ],
+      duration: 0
+    });
+    if (res.error) { addSystemMsg("Erro Perf: " + res.error); return; }
+    var metrics = {};
+    if (res.commands[0] && res.commands[0].result && res.commands[0].result.metrics) {
+      res.commands[0].result.metrics.forEach(function(m) { metrics[m.name] = m.value; });
+    }
+    var navTiming = null;
+    if (res.commands[1] && res.commands[1].result && res.commands[1].result.result) {
+      try { navTiming = JSON.parse(res.commands[1].result.result.value); } catch(e) {}
+    }
+    var resources = [];
+    if (res.commands[2] && res.commands[2].result && res.commands[2].result.result) {
+      try { resources = JSON.parse(res.commands[2].result.result.value); } catch(e) {}
+    }
+    cdpPerformance = { metrics: metrics, navTiming: navTiming, resources: resources };
+    var lines = ["Performance Metrics:"];
+    var important = ["JSHeapUsedSize","JSHeapTotalSize","Nodes","LayoutCount","RecalcStyleCount","ScriptDuration","LayoutDuration","TaskDuration","JSEventListeners","Documents","Frames"];
+    important.forEach(function(k) {
+      if (metrics[k] !== undefined) {
+        var val = metrics[k];
+        if (k.indexOf("Size") !== -1) val = (val / 1048576).toFixed(1) + " MB";
+        else if (k.indexOf("Duration") !== -1) val = (val * 1000).toFixed(0) + " ms";
+        lines.push("  " + k + ": " + val);
+      }
+    });
+    if (navTiming) {
+      lines.push("\nNavigation Timing:");
+      lines.push("  DOM Content Loaded: " + Math.round(navTiming.domContentLoadedEventEnd - navTiming.startTime) + " ms");
+      lines.push("  Load Complete: " + Math.round(navTiming.loadEventEnd - navTiming.startTime) + " ms");
+      lines.push("  TTFB: " + Math.round(navTiming.responseStart - navTiming.requestStart) + " ms");
+    }
+    if (resources.length > 0) {
+      lines.push("\nTop Resources by Duration:");
+      resources.sort(function(a,b) { return b.dur - a.dur; }).slice(0,10).forEach(function(r) {
+        lines.push("  " + r.dur + "ms " + (r.size > 0 ? Math.round(r.size/1024) + "KB " : "") + r.type + " " + r.name);
+      });
+    }
+    cdpShowResult("Perf", lines.join("\n"));
+    updateCaptureInfo();
+    addSystemMsg("Performance: " + Object.keys(metrics).length + " metricas, " + resources.length + " resources");
+  } catch (e) {
+    addSystemMsg("Erro Perf: " + e.message);
+  } finally {
+    cdpSetBtn("btnCdpPerf", "Perf", false);
+  }
+}
+
+async function captureCdpStorage() {
+  cdpSetBtn("btnCdpStorage", "...", true);
+  try {
+    var tabUrl = "";
+    var tabs = await new Promise(function(r) { chrome.tabs.query({ active: true, currentWindow: true }, r); });
+    if (tabs[0]) tabUrl = tabs[0].url;
+    var res = await cdpSendCapture({
+      enableDomains: ["Network", "Runtime"],
+      commands: [
+        { method: "Network.getCookies", params: { urls: [tabUrl] } },
+        { method: "Runtime.evaluate", params: { expression: "JSON.stringify(Object.keys(localStorage).map(k=>({key:k,value:localStorage.getItem(k).substring(0,500),size:localStorage.getItem(k).length})))", returnByValue: true } },
+        { method: "Runtime.evaluate", params: { expression: "JSON.stringify(Object.keys(sessionStorage).map(k=>({key:k,value:sessionStorage.getItem(k).substring(0,500),size:sessionStorage.getItem(k).length})))", returnByValue: true } }
+      ],
+      duration: 0
+    });
+    if (res.error) { addSystemMsg("Erro Storage: " + res.error); return; }
+    var cookies = [];
+    if (res.commands[0] && res.commands[0].result && res.commands[0].result.cookies) {
+      cookies = res.commands[0].result.cookies;
+    }
+    var local = [];
+    if (res.commands[1] && res.commands[1].result && res.commands[1].result.result) {
+      try { local = JSON.parse(res.commands[1].result.result.value); } catch(e) {}
+    }
+    var session = [];
+    if (res.commands[2] && res.commands[2].result && res.commands[2].result.result) {
+      try { session = JSON.parse(res.commands[2].result.result.value); } catch(e) {}
+    }
+    cdpStorage = { cookies: cookies, localStorage: local, sessionStorage: session };
+    var lines = ["Cookies (" + cookies.length + "):"];
+    cookies.slice(0, 30).forEach(function(c) {
+      var flags = [];
+      if (c.secure) flags.push("Secure");
+      if (c.httpOnly) flags.push("HttpOnly");
+      if (c.sameSite) flags.push("SameSite=" + c.sameSite);
+      lines.push("  " + c.name + " = " + (c.value || "").substring(0, 60) + (c.value && c.value.length > 60 ? "..." : "") + " [" + (c.domain || "") + "] " + flags.join(" "));
+    });
+    lines.push("\nLocalStorage (" + local.length + " items):");
+    local.slice(0, 20).forEach(function(i) { lines.push("  " + i.key + " (" + i.size + " chars)"); });
+    lines.push("\nSessionStorage (" + session.length + " items):");
+    session.slice(0, 20).forEach(function(i) { lines.push("  " + i.key + " (" + i.size + " chars)"); });
+    cdpShowResult("Storage", lines.join("\n"));
+    updateCaptureInfo();
+    addSystemMsg("Storage: " + cookies.length + " cookies, " + local.length + " localStorage, " + session.length + " sessionStorage");
+  } catch (e) {
+    addSystemMsg("Erro Storage: " + e.message);
+  } finally {
+    cdpSetBtn("btnCdpStorage", "Storage", false);
+  }
+}
+
+async function captureCdpDom() {
+  cdpSetBtn("btnCdpDom", "...", true);
+  try {
+    var res = await cdpSendCapture({
+      enableDomains: ["DOM", "Accessibility", "Runtime"],
+      commands: [
+        { method: "DOM.getDocument", params: { depth: 0 } },
+        { method: "Runtime.evaluate", params: { expression: "JSON.stringify({totalNodes:document.querySelectorAll('*').length,forms:document.forms.length,iframes:document.querySelectorAll('iframe').length,images:document.images.length,imagesNoAlt:document.querySelectorAll('img:not([alt])').length,links:document.links.length,scripts:document.scripts.length,inputs:document.querySelectorAll('input,select,textarea').length,inputsNoLabel:document.querySelectorAll('input:not([aria-label]):not([id])').length,buttonsNoText:[...document.querySelectorAll('button')].filter(b=>!b.textContent.trim()&&!b.getAttribute('aria-label')).length,headings:[...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h=>h.tagName+':'+h.textContent.trim().substring(0,50)),title:document.title,lang:document.documentElement.lang||'none',maxDepth:(function(){var d=0;var el=document.body;function walk(n,l){if(l>d)d=l;for(var i=0;i<n.children.length&&i<100;i++)walk(n.children[i],l+1);}if(el)walk(el,0);return d;})()})", returnByValue: true } },
+        { method: "Accessibility.getFullAXTree", params: { max_depth: 4 } }
+      ],
+      duration: 0
+    });
+    if (res.error) { addSystemMsg("Erro DOM: " + res.error); return; }
+    var domStats = {};
+    if (res.commands[1] && res.commands[1].result && res.commands[1].result.result) {
+      try { domStats = JSON.parse(res.commands[1].result.result.value); } catch(e) {}
+    }
+    var axTree = null;
+    if (res.commands[2] && res.commands[2].result && res.commands[2].result.nodes) {
+      axTree = res.commands[2].result.nodes;
+    }
+    var axIssues = [];
+    if (axTree) {
+      var noName = axTree.filter(function(n) { return n.role && n.role.value && ["button","link","img","input"].indexOf(n.role.value) !== -1 && (!n.name || !n.name.value); });
+      axIssues = noName.slice(0, 20).map(function(n) { return (n.role ? n.role.value : "?") + " sem nome acessivel"; });
+    }
+    cdpDom = { stats: domStats, axIssues: axIssues, axNodeCount: axTree ? axTree.length : 0 };
+    var lines = ["DOM Summary:"];
+    lines.push("  Total nodes: " + (domStats.totalNodes || "?"));
+    lines.push("  Max depth: " + (domStats.maxDepth || "?"));
+    lines.push("  Language: " + (domStats.lang || "?"));
+    lines.push("  Forms: " + (domStats.forms || 0) + "  |  Inputs: " + (domStats.inputs || 0));
+    lines.push("  Images: " + (domStats.images || 0) + "  |  Iframes: " + (domStats.iframes || 0));
+    lines.push("  Links: " + (domStats.links || 0) + "  |  Scripts: " + (domStats.scripts || 0));
+    lines.push("\nAccessibility:");
+    lines.push("  AX Tree nodes: " + (axTree ? axTree.length : "N/A"));
+    lines.push("  Images without alt: " + (domStats.imagesNoAlt || 0));
+    lines.push("  Buttons without text: " + (domStats.buttonsNoText || 0));
+    lines.push("  Inputs without label: " + (domStats.inputsNoLabel || 0));
+    if (axIssues.length > 0) {
+      lines.push("\nAX Issues (" + axIssues.length + "):");
+      axIssues.forEach(function(i) { lines.push("  - " + i); });
+    }
+    if (domStats.headings && domStats.headings.length > 0) {
+      lines.push("\nHeading Structure:");
+      domStats.headings.forEach(function(h) { lines.push("  " + h); });
+    }
+    cdpShowResult("DOM", lines.join("\n"));
+    updateCaptureInfo();
+    addSystemMsg("DOM: " + (domStats.totalNodes || "?") + " nodes, " + axIssues.length + " a11y issues");
+  } catch (e) {
+    addSystemMsg("Erro DOM: " + e.message);
+  } finally {
+    cdpSetBtn("btnCdpDom", "DOM", false);
+  }
+}
+
+async function captureCdpCoverage() {
+  cdpSetBtn("btnCdpCoverage", "...", true);
+  try {
+    var res = await cdpSendCapture({
+      enableDomains: ["Profiler", "CSS"],
+      commands: [
+        { method: "Profiler.startPreciseCoverage", params: { callCount: true, detailed: false } },
+        { method: "CSS.startRuleUsageTracking", params: {} }
+      ],
+      duration: 2000
+    });
+    if (res.error) { addSystemMsg("Erro Coverage start: " + res.error); return; }
+    // Collect results
+    var res2 = await cdpSendCapture({
+      enableDomains: ["Profiler", "CSS"],
+      commands: [
+        { method: "Profiler.takePreciseCoverage", params: {} },
+        { method: "CSS.stopRuleUsageTracking", params: {} }
+      ],
+      duration: 0
+    });
+    var jsFiles = [];
+    if (res2.commands && res2.commands[0] && res2.commands[0].result && res2.commands[0].result.result) {
+      res2.commands[0].result.result.forEach(function(script) {
+        if (!script.url || script.url.indexOf("extension") !== -1) return;
+        var total = 0, used = 0;
+        (script.functions || []).forEach(function(fn) {
+          (fn.ranges || []).forEach(function(range) {
+            var size = range.endOffset - range.startOffset;
+            total += size;
+            if (range.count > 0) used += size;
+          });
+        });
+        if (total > 0) {
+          var name = script.url.split("/").pop() || script.url;
+          jsFiles.push({ name: name, total: total, used: used, unused: total - used, pct: Math.round((1 - used / total) * 100) });
+        }
+      });
+    }
+    var cssRules = [];
+    if (res2.commands && res2.commands[1] && res2.commands[1].result && res2.commands[1].result.ruleUsage) {
+      var ruleMap = {};
+      res2.commands[1].result.ruleUsage.forEach(function(rule) {
+        var key = rule.styleSheetId || "inline";
+        if (!ruleMap[key]) ruleMap[key] = { total: 0, used: 0 };
+        ruleMap[key].total++;
+        if (rule.used) ruleMap[key].used++;
+      });
+      for (var k in ruleMap) {
+        cssRules.push({ id: k, total: ruleMap[k].total, used: ruleMap[k].used, pct: Math.round((1 - ruleMap[k].used / ruleMap[k].total) * 100) });
+      }
+    }
+    jsFiles.sort(function(a, b) { return b.unused - a.unused; });
+    cdpCoverage = { js: jsFiles, css: cssRules };
+    var totalJs = jsFiles.reduce(function(s, f) { return s + f.total; }, 0);
+    var unusedJs = jsFiles.reduce(function(s, f) { return s + f.unused; }, 0);
+    var lines = ["Code Coverage:"];
+    lines.push("  JS Total: " + (totalJs / 1024).toFixed(0) + " KB, Unused: " + (unusedJs / 1024).toFixed(0) + " KB (" + (totalJs > 0 ? Math.round(unusedJs / totalJs * 100) : 0) + "%)");
+    lines.push("  CSS Stylesheets: " + cssRules.length);
+    if (jsFiles.length > 0) {
+      lines.push("\nTop JS Files by Unused Code:");
+      jsFiles.slice(0, 15).forEach(function(f) { lines.push("  " + f.pct + "% unused  " + (f.total / 1024).toFixed(0) + "KB  " + f.name); });
+    }
+    if (cssRules.length > 0) {
+      lines.push("\nCSS Rule Usage:");
+      cssRules.forEach(function(r) { lines.push("  " + r.pct + "% unused (" + r.used + "/" + r.total + " rules) " + r.id); });
+    }
+    cdpShowResult("Coverage", lines.join("\n"));
+    updateCaptureInfo();
+    addSystemMsg("Coverage: " + jsFiles.length + " JS files, " + cssRules.length + " CSS sheets");
+  } catch (e) {
+    addSystemMsg("Erro Coverage: " + e.message);
+  } finally {
+    cdpSetBtn("btnCdpCoverage", "Coverage", false);
+  }
+}
+
+async function captureCdpMemory() {
+  cdpSetBtn("btnCdpMemory", "...", true);
+  try {
+    var res = await cdpSendCapture({
+      enableDomains: ["HeapProfiler", "Runtime"],
+      commands: [
+        { method: "HeapProfiler.collectGarbage", params: {} },
+        { method: "Runtime.getHeapUsage", params: {} },
+        { method: "Runtime.evaluate", params: { expression: "JSON.stringify({heapLimit:performance.memory?performance.memory.jsHeapSizeLimit:0,heapTotal:performance.memory?performance.memory.totalJSHeapSize:0,heapUsed:performance.memory?performance.memory.usedJSHeapSize:0,domNodes:document.querySelectorAll('*').length,listeners:(function(){var c=0;document.querySelectorAll('*').forEach(function(el){var a=el.attributes;for(var i=0;i<a.length;i++)if(a[i].name.indexOf('on')===0)c++;});return c;})(),detachedNodes:0})", returnByValue: true } },
+        { method: "HeapProfiler.getSamplingProfile", params: {} }
+      ],
+      duration: 0
+    });
+    if (res.error) { addSystemMsg("Erro Memory: " + res.error); return; }
+    var heapUsage = {};
+    if (res.commands[1] && res.commands[1].result) heapUsage = res.commands[1].result;
+    var memStats = {};
+    if (res.commands[2] && res.commands[2].result && res.commands[2].result.result) {
+      try { memStats = JSON.parse(res.commands[2].result.result.value); } catch(e) {}
+    }
+    var samplingProfile = null;
+    if (res.commands[3] && res.commands[3].result && res.commands[3].result.profile) {
+      samplingProfile = res.commands[3].result.profile;
+    }
+    cdpMemory = { heapUsage: heapUsage, stats: memStats, hasSampling: !!samplingProfile };
+    var usedMB = ((heapUsage.usedSize || memStats.heapUsed || 0) / 1048576).toFixed(1);
+    var totalMB = ((heapUsage.totalSize || memStats.heapTotal || 0) / 1048576).toFixed(1);
+    var limitMB = memStats.heapLimit ? (memStats.heapLimit / 1048576).toFixed(0) : "?";
+    var lines = ["Memory Profile (after GC):"];
+    lines.push("  Heap Used: " + usedMB + " MB");
+    lines.push("  Heap Total: " + totalMB + " MB");
+    lines.push("  Heap Limit: " + limitMB + " MB");
+    lines.push("  Usage: " + (totalMB > 0 ? Math.round(usedMB / totalMB * 100) : 0) + "%");
+    lines.push("  DOM Nodes: " + (memStats.domNodes || "?"));
+    lines.push("  Inline Event Listeners: " + (memStats.listeners || "?"));
+    if (samplingProfile && samplingProfile.samples) {
+      lines.push("\nSampling Profile: " + samplingProfile.samples.length + " samples");
+      var topAllocs = {};
+      samplingProfile.samples.forEach(function(s) {
+        var name = s.stack && s.stack[0] ? (s.stack[0].functionName || "anonymous") : "unknown";
+        topAllocs[name] = (topAllocs[name] || 0) + s.size;
+      });
+      var sorted = Object.entries(topAllocs).sort(function(a, b) { return b[1] - a[1]; });
+      lines.push("Top Allocators:");
+      sorted.slice(0, 10).forEach(function(e) { lines.push("  " + (e[1] / 1024).toFixed(0) + " KB — " + e[0]); });
+    }
+    cdpShowResult("Memory", lines.join("\n"));
+    updateCaptureInfo();
+    addSystemMsg("Memory: " + usedMB + "MB / " + totalMB + "MB, " + (memStats.domNodes || "?") + " DOM nodes");
+  } catch (e) {
+    addSystemMsg("Erro Memory: " + e.message);
+  } finally {
+    cdpSetBtn("btnCdpMemory", "Memory", false);
+  }
+}
+
+async function captureCdpDeepScan() {
+  cdpSetBtn("btnCdpDeepScan", "...", true);
+  addSystemMsg("Deep Scan iniciando — capturando Performance, Storage, DOM, Coverage, Memory...");
+  try {
+    await captureCdpPerformance();
+    await captureCdpStorage();
+    await captureCdpDom();
+    await captureCdpCoverage();
+    await captureCdpMemory();
+    // Monta summary consolidado
+    var summary = ["=== DEEP SCAN COMPLETO ==="];
+    if (cdpPerformance) summary.push("Perf: " + Object.keys(cdpPerformance.metrics).length + " metricas");
+    if (cdpStorage) summary.push("Storage: " + cdpStorage.cookies.length + " cookies, " + cdpStorage.localStorage.length + " local, " + cdpStorage.sessionStorage.length + " session");
+    if (cdpDom) summary.push("DOM: " + (cdpDom.stats.totalNodes || "?") + " nodes, " + cdpDom.axIssues.length + " a11y issues");
+    if (cdpCoverage) summary.push("Coverage: " + cdpCoverage.js.length + " JS files, " + cdpCoverage.css.length + " CSS sheets");
+    if (cdpMemory) summary.push("Memory: " + ((cdpMemory.heapUsage.usedSize || 0) / 1048576).toFixed(1) + "MB heap");
+    addSystemMsg(summary.join("\n"));
+  } catch (e) {
+    addSystemMsg("Erro Deep Scan: " + e.message);
+  } finally {
+    cdpSetBtn("btnCdpDeepScan", "Deep Scan", false);
+  }
+}
+
+const CDP_CAPTURE_MAP = {
+  bodies:   { fn: captureCdpBodies,      label: "Response Bodies",  state: function() { return cdpResponseBodies; } },
+  perf:     { fn: captureCdpPerformance,  label: "Performance",      state: function() { return cdpPerformance; } },
+  storage:  { fn: captureCdpStorage,      label: "Storage",          state: function() { return cdpStorage; } },
+  dom:      { fn: captureCdpDom,          label: "DOM",              state: function() { return cdpDom; } },
+  coverage: { fn: captureCdpCoverage,     label: "Coverage",         state: function() { return cdpCoverage; } },
+  memory:   { fn: captureCdpMemory,       label: "Memory",           state: function() { return cdpMemory; } }
+};
+
+var _cdpAutoRetries = 0;
+var _cdpAborted = false;
+async function executeCdpFromAi(captureStr, msgEl) {
+  if (_stopRequested || _cdpAutoRetries >= 1) {
+    _cdpAutoRetries = 0;
+    return;
+  }
+  var ids = captureStr.toLowerCase().split(",").map(function(s) { return s.trim(); });
+  if (ids.indexOf("all") !== -1) ids = Object.keys(CDP_CAPTURE_MAP);
+  var toRun = ids.filter(function(id) {
+    var entry = CDP_CAPTURE_MAP[id];
+    return entry && !entry.state();
+  });
+  if (toRun.length === 0) {
+    return;
+  }
+  var labels = toRun.map(function(id) { return CDP_CAPTURE_MAP[id].label; });
+  var indicator = document.createElement("div");
+  indicator.className = "cdp-auto-indicator";
+  indicator.textContent = "Capturando " + labels.join(", ") + "...";
+  if (msgEl) msgEl.appendChild(indicator);
+  cdpAutoCapturing = true;
+  _cdpAborted = false;
+  try {
+    for (var i = 0; i < toRun.length; i++) {
+      if (_cdpAborted || _stopRequested) { indicator.textContent = "Captura CDP cancelada."; cdpAutoCapturing = false; return; }
+      if (indicator) indicator.textContent = "Capturando " + CDP_CAPTURE_MAP[toRun[i]].label + " (" + (i + 1) + "/" + toRun.length + ")...";
+      await CDP_CAPTURE_MAP[toRun[i]].fn();
+    }
+    if (_stopRequested) { cdpAutoCapturing = false; return; }
+    var captured = toRun.filter(function(id) { return !!CDP_CAPTURE_MAP[id].state(); });
+    if (captured.length === 0) {
+      cdpAutoCapturing = false;
+      if (indicator) indicator.textContent = "Nenhum dado CDP capturado (pagina nao suporta ou chrome:// URL). Use uma aba web.";
+      return;
+    }
+    _cdpAutoRetries++;
+    if (indicator) indicator.textContent = "Dados capturados (" + captured.length + "/" + toRun.length + "). Analisando...";
+    inputField.value = lastUserQueryText;
+    sendMessage();
+  } catch (e) {
+    cdpAutoCapturing = false;
+    if (indicator) indicator.textContent = "Erro na captura CDP: " + e.message;
+  }
+}
+
+// CDP Formatters for AI context
+function formatCdpBodies(bodies) {
+  return bodies.map(function(b) {
+    return "### " + (b.status || "?") + " " + b.url + " (" + b.mime + ")\n```\n" + b.body.substring(0, 3000) + (b.body.length > 3000 ? "\n...[truncado]" : "") + "\n```";
+  }).join("\n\n");
+}
+
+function formatCdpPerformance(perf) {
+  var lines = [];
+  var important = ["JSHeapUsedSize","JSHeapTotalSize","Nodes","LayoutCount","RecalcStyleCount","ScriptDuration","LayoutDuration","TaskDuration","JSEventListeners"];
+  important.forEach(function(k) {
+    if (perf.metrics[k] !== undefined) {
+      var val = perf.metrics[k];
+      if (k.indexOf("Size") !== -1) val = (val / 1048576).toFixed(1) + " MB";
+      else if (k.indexOf("Duration") !== -1) val = (val * 1000).toFixed(0) + " ms";
+      lines.push("| " + k + " | " + val + " |");
+    }
+  });
+  var out = "| Metrica | Valor |\n|---------|-------|\n" + lines.join("\n");
+  if (perf.navTiming) {
+    out += "\n\nNavigation: DOM loaded " + Math.round(perf.navTiming.domContentLoadedEventEnd - perf.navTiming.startTime) + "ms, Full load " + Math.round(perf.navTiming.loadEventEnd - perf.navTiming.startTime) + "ms, TTFB " + Math.round(perf.navTiming.responseStart - perf.navTiming.requestStart) + "ms";
+  }
+  if (perf.resources && perf.resources.length > 0) {
+    out += "\n\nTop resources: " + perf.resources.sort(function(a,b){return b.dur-a.dur;}).slice(0,5).map(function(r){return r.name + " " + r.dur + "ms";}).join(", ");
+  }
+  return out;
+}
+
+function formatCdpStorage(storage) {
+  var out = "### Cookies (" + storage.cookies.length + ")\n";
+  out += storage.cookies.slice(0,15).map(function(c) {
+    var val = (c.value || "").substring(0, 40);
+    if (c.name.toLowerCase().indexOf("token") !== -1 || c.name.toLowerCase().indexOf("session") !== -1 || c.name.toLowerCase().indexOf("auth") !== -1) val = "[MASCARADO]";
+    return "| " + c.name + " | " + val + " | " + (c.domain || "") + " | " + (c.secure ? "Secure" : "") + " " + (c.httpOnly ? "HttpOnly" : "") + " |";
+  }).join("\n");
+  out += "\n\n### LocalStorage (" + storage.localStorage.length + " items)\n";
+  out += storage.localStorage.slice(0,10).map(function(i) { return "- " + i.key + " (" + i.size + " chars)"; }).join("\n");
+  out += "\n\n### SessionStorage (" + storage.sessionStorage.length + " items)\n";
+  out += storage.sessionStorage.slice(0,10).map(function(i) { return "- " + i.key + " (" + i.size + " chars)"; }).join("\n");
+  return out;
+}
+
+function formatCdpDom(dom) {
+  var out = "- Total nodes: " + (dom.stats.totalNodes || "?") + "\n";
+  out += "- Max depth: " + (dom.stats.maxDepth || "?") + "\n";
+  out += "- Language: " + (dom.stats.lang || "?") + "\n";
+  out += "- Forms: " + (dom.stats.forms || 0) + ", Inputs: " + (dom.stats.inputs || 0) + ", Images: " + (dom.stats.images || 0) + ", Iframes: " + (dom.stats.iframes || 0) + "\n";
+  out += "\nAccessibility Issues:\n";
+  out += "- Images without alt: " + (dom.stats.imagesNoAlt || 0) + "\n";
+  out += "- Buttons without text: " + (dom.stats.buttonsNoText || 0) + "\n";
+  out += "- Inputs without label: " + (dom.stats.inputsNoLabel || 0) + "\n";
+  if (dom.axIssues.length > 0) out += dom.axIssues.map(function(i) { return "- " + i; }).join("\n");
+  if (dom.stats.headings) out += "\n\nHeading Structure:\n" + dom.stats.headings.map(function(h) { return "- " + h; }).join("\n");
+  return out;
+}
+
+function formatCdpCoverage(cov) {
+  var totalJs = cov.js.reduce(function(s,f){return s+f.total;},0);
+  var unusedJs = cov.js.reduce(function(s,f){return s+f.unused;},0);
+  var out = "JS: " + (totalJs/1024).toFixed(0) + "KB total, " + (unusedJs/1024).toFixed(0) + "KB unused (" + (totalJs>0?Math.round(unusedJs/totalJs*100):0) + "%)\n";
+  out += "CSS Sheets: " + cov.css.length + "\n\n";
+  if (cov.js.length > 0) {
+    out += "| File | Size | Unused % |\n|------|------|----------|\n";
+    out += cov.js.slice(0,10).map(function(f){return "| " + f.name + " | " + (f.total/1024).toFixed(0) + "KB | " + f.pct + "% |";}).join("\n");
+  }
+  return out;
+}
+
+function formatCdpMemory(mem) {
+  var usedMB = ((mem.heapUsage.usedSize || mem.stats.heapUsed || 0) / 1048576).toFixed(1);
+  var totalMB = ((mem.heapUsage.totalSize || mem.stats.heapTotal || 0) / 1048576).toFixed(1);
+  return "Heap: " + usedMB + "MB / " + totalMB + "MB (" + (totalMB>0?Math.round(usedMB/totalMB*100):0) + "%)\nDOM Nodes: " + (mem.stats.domNodes || "?") + "\nInline Listeners: " + (mem.stats.listeners || "?");
 }
 
 // --- MCP Agent Diagnostico (teste isolado via WebSocket) ---
@@ -3205,6 +4145,248 @@ function getWorkflowCategories(workflows) {
   return Object.entries(cats).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 8).map(function(e) { return e[0] + " (" + e[1] + ")"; }).join(", ");
 }
 
+// --- Deep Probe (discovery completo de MCP Agent) ---
+
+async function probeWorkflow(searchTerm) {
+  if (!token) await checkToken();
+  if (!token) { addSystemMsg("Faca login antes de usar /probe."); return; }
+
+  searchTerm = (searchTerm || "").trim().toLowerCase();
+  if (!searchTerm) {
+    addSystemMsg("**Probe de MCP Agent**\n\nUse: `/probe <nome>`\n\nExemplos:\n- `/probe dovetail`\n- `/probe datawrapper`\n- `/probe servicenow`\n\nBusca em Workflows + MCP Marketplace. Extrai config completa: workflow ID, tool IDs, auth types, parametros.");
+    return;
+  }
+
+  addSystemMsg("Probe profundo de \"" + searchTerm + "\" (workflows + marketplace)...");
+
+  try {
+    // 1. Buscar workflows + MCP Marketplace em paralelo
+    var responses = await Promise.all([
+      new Promise(function(resolve) {
+        chrome.runtime.sendMessage({
+          type: "API_REQUEST",
+          url: "https://aiopenarena.thomsonreuters.com/v2/workflow_trimmed?is_experience=true",
+          method: "GET",
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }
+        }, resolve);
+      }),
+      new Promise(function(resolve) {
+        chrome.runtime.sendMessage({
+          type: "API_REQUEST",
+          url: "https://aiopenarena-agents.thomsonreuters.com/v1/marketplace/mcp-servers",
+          method: "GET",
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }
+        }, resolve);
+      })
+    ]);
+
+    var wfResp = responses[0];
+    var mcpResp = responses[1];
+
+    // Filtrar workflows
+    var workflows = [];
+    if (wfResp && wfResp.data) {
+      var wfList = Array.isArray(wfResp.data) ? wfResp.data : (wfResp.data.items || wfResp.data.results || []);
+      workflows = wfList.filter(function(wf) {
+        var fields = [wf.title || wf.name || "", wf.description || "", wf.workflow_id || "", (wf.tags || []).join(" ")].join(" ").toLowerCase();
+        return fields.includes(searchTerm);
+      });
+    }
+
+    // Filtrar MCP Marketplace
+    var mcpServers = [];
+    if (mcpResp && mcpResp.data) {
+      var mcpList = Array.isArray(mcpResp.data) ? mcpResp.data : (mcpResp.data.items || mcpResp.data.results || []);
+      mcpServers = mcpList.filter(function(m) {
+        var fields = [m.name || m.title || "", m.description || "", m.id || "", (m.tags || []).join(" "), m.provider || ""].join(" ").toLowerCase();
+        return fields.includes(searchTerm);
+      });
+    }
+
+    if (workflows.length === 0 && mcpServers.length === 0) {
+      addSystemMsg("Nenhum resultado para \"" + searchTerm + "\" em workflows (" + (wfResp && wfResp.data ? "OK" : "erro") + ") nem marketplace (" + (mcpResp && mcpResp.data ? "OK" : "erro") + ").\n\nTente: `/probe *` para listar todos, ou variantes do nome.");
+      return;
+    }
+
+    var lines = [];
+    lines.push("## Probe: " + searchTerm.charAt(0).toUpperCase() + searchTerm.slice(1));
+
+    // ===== SECAO 1: MCP MARKETPLACE =====
+    if (mcpServers.length > 0) {
+      lines.push("\n### MCP Marketplace (" + mcpServers.length + " resultado(s))");
+      for (var mi = 0; mi < Math.min(mcpServers.length, 5); mi++) {
+        var m = mcpServers[mi];
+        lines.push("\n---");
+        lines.push("**" + (m.name || m.title || "?") + "**");
+        lines.push("| Campo | Valor |");
+        lines.push("|-------|-------|");
+        if (m.id) lines.push("| **MCP Server ID** | `" + m.id + "` |");
+        if (m.name || m.title) lines.push("| **Nome** | " + (m.name || m.title) + " |");
+        if (m.provider) lines.push("| **Provider** | " + m.provider + " |");
+        if (m.endpoint) lines.push("| **Endpoint** | `" + m.endpoint + "` |");
+        if (m.transport) lines.push("| **Transport** | " + m.transport + " |");
+        if (m.status || m.maturity) lines.push("| **Status** | " + (m.status || m.maturity || "?") + " |");
+        if (m.hosting_source) lines.push("| **Hosting** | " + m.hosting_source + " |");
+        if (m.development_source) lines.push("| **Development** | " + m.development_source + " |");
+        if (m.description) lines.push("| **Descricao** | " + (m.description || "").substring(0, 300) + " |");
+
+        // Dump todos os campos extras para discovery
+        var knownKeys = new Set(["name", "title", "id", "description", "provider", "endpoint", "transport", "status", "maturity", "hosting_source", "development_source", "tags", "_source"]);
+        var extraFields = Object.keys(m).filter(function(k) { return !knownKeys.has(k) && m[k] !== null && m[k] !== undefined && m[k] !== ""; });
+        if (extraFields.length > 0) {
+          lines.push("\n**Campos extras descobertos:**");
+          for (var ef = 0; ef < extraFields.length; ef++) {
+            var val = m[extraFields[ef]];
+            var valStr = typeof val === "object" ? JSON.stringify(val).substring(0, 500) : String(val).substring(0, 300);
+            lines.push("- `" + extraFields[ef] + "`: " + valStr);
+          }
+        }
+
+        // Tags
+        if (m.tags && m.tags.length > 0) {
+          lines.push("\n**Tags:** " + m.tags.join(", "));
+        }
+      }
+    }
+
+    // ===== SECAO 2: WORKFLOWS =====
+    if (workflows.length > 0) {
+      lines.push("\n### Workflows (" + workflows.length + " resultado(s))");
+
+      for (var w = 0; w < Math.min(workflows.length, 3); w++) {
+        var wf = workflows[w];
+        var wfId = wf.workflow_id || wf.id || "?";
+        var title = wf.title || wf.name || "(sem nome)";
+        var desc = (wf.description || "").substring(0, 200);
+
+        lines.push("\n---");
+        lines.push("**" + title + "**" + (MCP_AGENTS[wfId] ? " ✅ (ja configurado)" : " 🔍 (novo)"));
+        lines.push("| Campo | Valor |");
+        lines.push("|-------|-------|");
+        lines.push("| **Workflow ID** | `" + wfId + "` |");
+        lines.push("| **Status** | " + (wf.workflow_status || wf.status || "?") + " |");
+        if (desc) lines.push("| **Descricao** | " + desc + " |");
+
+        // Deep probe do workflow
+        try {
+          var detResp = await fetch("https://aiopenarena.thomsonreuters.com/v2/workflow/" + wfId, {
+            headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }
+          });
+          if (detResp.ok) {
+            var detData = await detResp.json();
+            var detStr = JSON.stringify(detData);
+
+            // MCP endpoint e transport
+            var endpointMatch = detStr.match(/"endpoint"\s*:\s*"(https?:\/\/[^"]+)"/);
+            if (endpointMatch) lines.push("| **MCP Endpoint** | `" + endpointMatch[1] + "` |");
+            var transportMatch = detStr.match(/"transport"\s*:\s*"([^"]+)"/);
+            if (transportMatch) lines.push("| **Transport** | " + transportMatch[1] + " |");
+
+            // Extrair tool IDs
+            var toolRegex = /"(tool_[a-f0-9]+)"/g;
+            var toolIds = new Set();
+            var tm;
+            while ((tm = toolRegex.exec(detStr)) !== null) toolIds.add(tm[1]);
+
+            var hasServerAuth = false;
+            var hasModelParam = false;
+            var toolDetails = [];
+            var allParams = [];
+
+            toolIds.forEach(function(tid) {
+              var toolInfo = { id: tid, label: tid, authType: "none", params: [] };
+              var compIdx = detStr.indexOf('"components"');
+              var searchFrom = compIdx >= 0 ? compIdx : 0;
+              var tidIdx = detStr.indexOf('"' + tid + '"', searchFrom);
+              if (tidIdx >= 0) {
+                var snippet = detStr.substring(tidIdx, Math.min(detStr.length, tidIdx + 3000));
+                var titleMatch = snippet.match(/"title"\s*:\s*"([^"]+)"/);
+                if (titleMatch) toolInfo.label = titleMatch[1];
+                var authMatch = snippet.match(/"auth"\s*:\s*\{[^}]*"source"\s*:\s*"([^"]+)"/);
+                if (authMatch) {
+                  toolInfo.authType = authMatch[1];
+                  if (authMatch[1].startsWith("secretsmanager")) hasServerAuth = true;
+                  if (authMatch[1].startsWith("modelParam")) hasModelParam = true;
+                }
+                var paramBlock = snippet.match(/"modelParam"\s*:\s*\{([^}]+)\}/g);
+                if (paramBlock) {
+                  paramBlock.forEach(function(block) {
+                    var keyMatch = block.match(/"key"\s*:\s*"([^"]+)"/);
+                    var titleMatch2 = block.match(/"title"\s*:\s*"([^"]+)"/);
+                    if (keyMatch && titleMatch2 && keyMatch[1] !== "enable_tool_usage" && keyMatch[1] !== "tool_permissions") {
+                      toolInfo.params.push({ key: keyMatch[1], title: titleMatch2[1] });
+                      allParams.push({ key: keyMatch[1], title: titleMatch2[1] });
+                    }
+                  });
+                }
+              }
+              toolDetails.push(toolInfo);
+            });
+
+            // Auth type geral
+            var authType = hasServerAuth && !hasModelParam ? "secretsmanager (server-side)" : hasModelParam ? "modelParam (usuario)" : "nenhum detectado";
+            var skipMp = hasServerAuth && !hasModelParam;
+            lines.push("| **Auth** | " + authType + " |");
+            lines.push("| **skipModelparams** | `" + skipMp + "` |");
+
+            // Tools
+            lines.push("\n**Tools (" + toolDetails.length + "):**");
+            for (var t = 0; t < toolDetails.length; t++) {
+              var tool = toolDetails[t];
+              var paramStr = tool.params.length > 0 ? " — params: " + tool.params.map(function(pp) { return "`" + pp.key + "`"; }).join(", ") : "";
+              lines.push("- `" + tool.id + "` → **" + tool.label + "** [" + tool.authType + "]" + paramStr);
+            }
+
+            // Params
+            if (allParams.length > 0) {
+              lines.push("\n**Parametros do usuario:**");
+              for (var up = 0; up < allParams.length; up++) {
+                lines.push("- `" + allParams[up].key + "` — " + allParams[up].title);
+              }
+            }
+
+            // Config block
+            lines.push("\n**Config MCP_AGENTS:**");
+            lines.push("```javascript");
+            lines.push('"' + wfId + '": {');
+            lines.push('  name: "' + title.replace(/ Agent$/, "") + '",');
+            lines.push('  icon: "🔌",');
+            lines.push('  theme: "' + searchTerm.replace(/[^a-z0-9]/g, "") + '",');
+            if (skipMp) {
+              lines.push('  requiresConfig: false,');
+              lines.push('  skipModelparams: true,');
+              lines.push('  modelparams: () => null');
+            } else {
+              lines.push('  requiresConfig: ' + (allParams.length > 0) + ',');
+              lines.push('  modelparams: () => ({');
+              for (var ti = 0; ti < toolDetails.length; ti++) {
+                var tt = toolDetails[ti];
+                var paramEntries = ['enable_tool_usage: "true"'];
+                tt.params.forEach(function(pp) { paramEntries.push("// " + pp.title + ": " + pp.key); });
+                lines.push('    "' + tt.id + '": { ' + paramEntries.join(", ") + ' }' + (ti < toolDetails.length - 1 ? ',' : ''));
+              }
+              lines.push('  })');
+            }
+            lines.push('}');
+            lines.push("```");
+          }
+        } catch (_) {
+          lines.push("\n_(erro ao buscar detalhe do workflow)_");
+        }
+      }
+    }
+
+    // Resumo
+    lines.push("\n---");
+    lines.push("**Resumo:** " + mcpServers.length + " MCP server(s) + " + workflows.length + " workflow(s) encontrado(s) para \"" + searchTerm + "\"");
+
+    addSystemMsg(lines.join("\n"));
+
+  } catch (err) {
+    addSystemMsg("Erro no probe: " + err.message);
+  }
+}
+
 // --- Error Detection & Analysis ---
 
 function checkForErrors() {
@@ -3434,14 +4616,49 @@ function updateCaptureInfo() {
   if (networkLogs) parts.push("Net:" + networkLogs.length);
   if (wsFrames && wsFrames.length > 0) parts.push("WS:" + wsFrames.length);
   if (uploadedFiles.length > 0) parts.push("Arq:" + uploadedFiles.length);
+  // CDP advanced capture counts
+  const cdpCount = (cdpResponseBodies ? 1 : 0) + (cdpPerformance ? 1 : 0) + (cdpStorage ? 1 : 0)
+    + (cdpDom ? 1 : 0) + (cdpCoverage ? 1 : 0) + (cdpMemory ? 1 : 0);
+  if (cdpCount > 0) parts.push("CDP:" + cdpCount + "/6");
   captureInfo.textContent = parts.length > 0 ? parts.join(" | ") : "Nenhuma captura";
 }
 
 // --- Chat (API identica ao IAutomator OpenArenaChatClient.java) ---
 
+function resetSendBtn() {
+  btnSend.textContent = "\u25B6";
+  btnSend.classList.remove("btn-stop");
+  btnSend.disabled = false;
+  btnSend.onclick = null;
+}
+
+function stopProcessing() {
+  _stopRequested = true;
+  _cdpAborted = true;
+  cdpAutoCapturing = false;
+  if (_activeWs && _activeWs.readyState <= 1) {
+    try { _activeWs.close(); } catch (e) { /* ignore */ }
+  }
+  _activeWs = null;
+  isProcessing = false;
+  inputField.disabled = false;
+  resetSendBtn();
+  addSystemMsg("Processamento interrompido.");
+}
+
 async function sendMessage() {
   const text = inputField.value.trim();
   if (!text || isProcessing) return;
+
+  // Multi-agent orchestration (usuario preencheu input de acao non-directSend)
+  if (pendingMultiAgentAction) {
+    var _maId = pendingMultiAgentAction;
+    pendingMultiAgentAction = null;
+    inputField.value = "";
+    inputField.style.height = "auto";
+    executeMultiAgentAction(_maId, text);
+    return;
+  }
 
   // Comandos locais (nao envia para IA)
   const cmdMatch = text.match(/^\/buscar\s+(.+)/i) || text.match(/^buscar\s+workflow[s]?\s+(.+)/i);
@@ -3450,6 +4667,67 @@ async function sendMessage() {
     inputField.style.height = "auto";
     addUserMsg(text);
     await searchWorkflows(cmdMatch[1].trim());
+    return;
+  }
+
+  const probeMatch = text.match(/^\/probe\s+(.+)/i);
+  if (probeMatch) {
+    inputField.value = "";
+    inputField.style.height = "auto";
+    addUserMsg(text);
+    await probeWorkflow(probeMatch[1].trim());
+    return;
+  }
+
+  const probeDirectMatch = text.match(/^\/probe-direct\s+(.+)/i);
+  if (probeDirectMatch) {
+    inputField.value = "";
+    inputField.style.height = "auto";
+    addUserMsg(text);
+    await probeDirectMcp(probeDirectMatch[1].trim().toLowerCase());
+    return;
+  }
+
+  const testFetchMatch = text.match(/^\/test-fetch\s+(\S+)\s*(.*)/i);
+  if (testFetchMatch) {
+    inputField.value = "";
+    inputField.style.height = "auto";
+    addUserMsg(text);
+    await testMcpFetch(testFetchMatch[1].trim().toLowerCase(), testFetchMatch[2] ? testFetchMatch[2].trim() : "");
+    return;
+  }
+
+  if (text.match(/^\/test-dw$/i)) {
+    inputField.value = "";
+    inputField.style.height = "auto";
+    addUserMsg(text);
+    await testDataWrapperPipeline();
+    return;
+  }
+
+  if (text.match(/^\/test-schema$/i)) {
+    inputField.value = "";
+    inputField.style.height = "auto";
+    addUserMsg(text);
+    await testChartSchema();
+    return;
+  }
+
+  if (text.match(/^\/test-full\s+/i)) {
+    var tfArgs = text.replace(/^\/test-full\s+/i, "").trim().toLowerCase();
+    inputField.value = "";
+    inputField.style.height = "auto";
+    addUserMsg(text);
+    await testFullPipeline(tfArgs);
+    return;
+  }
+
+  if (text.match(/^\/deep-scan$/i)) {
+    inputField.value = "";
+    inputField.style.height = "auto";
+    addUserMsg(text);
+    addSystemMsg("Iniciando Deep Scan (Performance + Storage + DOM + Coverage + Memory + Bodies)...");
+    await captureCdpDeepScan();
     return;
   }
 
@@ -3463,66 +4741,112 @@ async function sendMessage() {
   }
 
   isProcessing = true;
+  _stopRequested = false;
+  if (!cdpAutoCapturing) _cdpAutoRetries = 0;
   inputField.value = "";
   inputField.style.height = "auto";
   inputField.disabled = true;
-  btnSend.disabled = true;
+  btnSend.textContent = "\u25A0";
+  btnSend.classList.add("btn-stop");
+  btnSend.disabled = false;
+  btnSend.removeEventListener("click", sendMessage);
+  btnSend.onclick = stopProcessing;
 
   // Mostra nomes dos arquivos no balao do usuario para que fique claro que foram enviados
-  const fileNames = uploadedFiles.map(f => f.name);
-  if (fileNames.length > 0) {
-    addUserMsg(text + "\n[Anexos: " + fileNames.join(", ") + "]");
-  } else {
-    addUserMsg(text);
+  // Suprime mensagem duplicada durante re-sends automaticos (CDP auto-capture)
+  if (!cdpAutoCapturing) {
+    const fileNames = uploadedFiles.map(f => f.name);
+    if (fileNames.length > 0) {
+      addUserMsg(text + "\n[Anexos: " + fileNames.join(", ") + "]");
+    } else {
+      addUserMsg(text);
+    }
   }
 
+  lastUserQueryText = text;
   let query = text;
   const contextParts = [];
 
+  // IA Consciente dos MCPs + CDP Tools: injeta contexto apenas para Open Arena (chain principal)
+  // DEDUP: envia contexto estatico apenas na 1a msg da conversa para nao poluir o historico.
+  // Em follow-ups a IA ja tem essas instrucoes no historico da conversa.
+  const _isFollowUp = !!conversationId && _sentCtx.static;
+  if (!pendingTargetWorkflow || pendingTargetWorkflow === DEFAULT_WORKFLOW_ID) {
+    if (!_isFollowUp) {
+      var mcpCtx = buildMcpSystemContext();
+      if (mcpCtx) contextParts.push(mcpCtx);
+      var guideCtx = buildGuideContext(text);
+      if (guideCtx) contextParts.push(guideCtx);
+      _sentCtx.static = true;
+    }
+    if (!cdpAutoCapturing) {
+      var cdpToolCtx = buildCdpToolContext();
+      if (cdpToolCtx) contextParts.push(cdpToolCtx);
+    }
+  }
+
+  // Pagina: conteudo completo apenas quando URL muda; referencia breve no follow-up
   if (pageContext) {
-    contextParts.push("## Pagina capturada\nTitulo: " + pageContext.title +
-      "\nURL: " + pageContext.url +
-      "\nFormato: " + (pageContext.format || "texto") +
-      "\nTamanho: " + pageContext.text.length + " chars" +
-      "\n\n" + pageContext.text);
+    if (!_isFollowUp || pageContext.url !== _sentCtx.pageUrl) {
+      contextParts.push("## Pagina capturada\nTitulo: " + pageContext.title +
+        "\nURL: " + pageContext.url +
+        "\nFormato: " + (pageContext.format || "texto") +
+        "\nTamanho: " + pageContext.text.length + " chars" +
+        "\n\n" + pageContext.text);
+      _sentCtx.pageUrl = pageContext.url;
+    } else {
+      contextParts.push("## Pagina capturada (ja enviada antes — use o historico da conversa)\nTitulo: " + pageContext.title + "\nURL: " + pageContext.url);
+    }
   }
 
+  // Console: apenas logs novos desde ultimo envio
   if (consoleLogs && consoleLogs.length > 0) {
-    const logStr = consoleLogs.map(l => "[" + l.time + " " + l.type + "] " + l.message).join("\n");
-    contextParts.push("## Console do navegador (" + consoleLogs.length + " logs)\n" + logStr);
+    const newLogs = consoleLogs.slice(_sentCtx.consoleCnt);
+    if (newLogs.length > 0) {
+      const logStr = newLogs.map(l => "[" + l.time + " " + l.type + "] " + l.message).join("\n");
+      contextParts.push("## Console do navegador (" + newLogs.length + " novos logs, " + consoleLogs.length + " total)\n" + logStr);
+      _sentCtx.consoleCnt = consoleLogs.length;
+    }
   }
 
+  // Network: apenas requests novos desde ultimo envio
   if (networkLogs && networkLogs.length > 0) {
-    const netStr = networkLogs.map(l => {
-      let line = "[" + l.time + "] " + l.method + " " + (l.status || "...") + " " + l.type + " " + l.url;
-      if (l.contentType) line += " (" + l.contentType + ")";
-      if (l.size) line += " " + Math.round(l.size / 1024) + "KB";
-      if (l.error) line += " ERROR: " + l.error;
-      // Inclui request headers (mascara tokens para a IA nao recusar)
-      if (l.requestHeaders && l.requestHeaders.length > 0) {
-        for (const h of l.requestHeaders) {
-          const name = h.name.toLowerCase();
-          let val = h.value;
-          if (name === "authorization") val = "Bearer [TOKEN_MASCARADO]";
-          else if (name === "cookie") val = "[COOKIES_MASCARADOS]";
-          line += "\n  > " + h.name + ": " + val;
+    const newNet = networkLogs.slice(_sentCtx.networkCnt);
+    if (newNet.length > 0) {
+      const netStr = newNet.map(l => {
+        let line = "[" + l.time + "] " + l.method + " " + (l.status || "...") + " " + l.type + " " + l.url;
+        if (l.contentType) line += " (" + l.contentType + ")";
+        if (l.size) line += " " + Math.round(l.size / 1024) + "KB";
+        if (l.error) line += " ERROR: " + l.error;
+        if (l.requestHeaders && l.requestHeaders.length > 0) {
+          for (const h of l.requestHeaders) {
+            const name = h.name.toLowerCase();
+            let val = h.value;
+            if (name === "authorization") val = "Bearer [TOKEN_MASCARADO]";
+            else if (name === "cookie") val = "[COOKIES_MASCARADOS]";
+            line += "\n  > " + h.name + ": " + val;
+          }
         }
-      }
-      return line;
-    }).join("\n");
-    contextParts.push("## Network requests (" + networkLogs.length + " reqs)\n" + netStr);
+        return line;
+      }).join("\n");
+      contextParts.push("## Network requests (" + newNet.length + " novos, " + networkLogs.length + " total)\n" + netStr);
+      _sentCtx.networkCnt = networkLogs.length;
+    }
   }
 
   if (wsFrames && wsFrames.length > 0) {
-    const wsStr = wsFrames.map(f => {
-      if (f.dir === "info") return "[INFO] " + f.data;
-      const arrow = f.dir === "sent" ? ">>>" : "<<<";
-      let data = f.data || "";
-      // Trunca frames muito grandes mas mostra o inicio
-      if (data.length > 2000) data = data.substring(0, 2000) + "... [truncado, " + f.data.length + " chars total]";
-      return "[" + f.time + "] " + arrow + " " + data;
-    }).join("\n");
-    contextParts.push("## WebSocket frames (" + wsFrames.length + " frames)\n" + wsStr);
+    const newWs = wsFrames.slice(_sentCtx.wsCnt);
+    if (newWs.length > 0) {
+      const wsStr = newWs.map(f => {
+        if (f.dir === "info") return "[INFO] " + f.data;
+        const arrow = f.dir === "sent" ? ">>>" : "<<<";
+        let data = f.data || "";
+        if (data.length > 2000) data = data.substring(0, 2000) + "... [truncado, " + f.data.length + " chars total]";
+        return "[" + f.time + "] " + arrow + " " + data;
+      }).join("\n");
+      contextParts.push("## WebSocket frames (" + newWs.length + " novos, " + wsFrames.length + " total)\n" + wsStr);
+      _sentCtx.wsCnt = wsFrames.length;
+    }
   }
 
   // Separa imagens de arquivos de texto
@@ -3595,6 +4919,32 @@ async function sendMessage() {
       }
     }
     contextParts.push(probeStr);
+  }
+
+  // CDP Advanced Capture data — somente dados NOVOS (nao reenviados)
+  if (cdpResponseBodies && cdpResponseBodies.length > 0 && !_sentCtx.cdp.bodies) {
+    contextParts.push("## CDP — Response Bodies (" + cdpResponseBodies.length + " requests)\n" + formatCdpBodies(cdpResponseBodies));
+    _sentCtx.cdp.bodies = true;
+  }
+  if (cdpPerformance && !_sentCtx.cdp.perf) {
+    contextParts.push("## CDP — Performance Metrics\n" + formatCdpPerformance(cdpPerformance));
+    _sentCtx.cdp.perf = true;
+  }
+  if (cdpStorage && !_sentCtx.cdp.storage) {
+    contextParts.push("## CDP — Storage (Cookies + LocalStorage + SessionStorage)\n" + formatCdpStorage(cdpStorage));
+    _sentCtx.cdp.storage = true;
+  }
+  if (cdpDom && !_sentCtx.cdp.dom) {
+    contextParts.push("## CDP — DOM Snapshot + Acessibilidade\n" + formatCdpDom(cdpDom));
+    _sentCtx.cdp.dom = true;
+  }
+  if (cdpCoverage && !_sentCtx.cdp.coverage) {
+    contextParts.push("## CDP — Code Coverage (JS + CSS)\n" + formatCdpCoverage(cdpCoverage));
+    _sentCtx.cdp.coverage = true;
+  }
+  if (cdpMemory && !_sentCtx.cdp.memory) {
+    contextParts.push("## CDP — Memory Profile\n" + formatCdpMemory(cdpMemory));
+    _sentCtx.cdp.memory = true;
   }
 
   if (contextParts.length > 0) {
@@ -3771,9 +5121,11 @@ async function sendMessage() {
   }
 
   pendingAutoDownload = false;
+  cdpAutoCapturing = false;
+  _stopRequested = false;
   isProcessing = false;
   inputField.disabled = false;
-  btnSend.disabled = false;
+  resetSendBtn();
   inputField.focus();
 }
 
@@ -3828,6 +5180,24 @@ function copyAiMessage(btn, aiMsg) {
     btn.textContent = "Erro ao copiar";
     setTimeout(() => { btn.innerHTML = "&#128203; Copiar"; }, 2000);
   });
+}
+
+function downloadAiMessage(btn, aiMsg) {
+  var contentEl = aiMsg.querySelector(".md-content");
+  if (!contentEl) return;
+  var clone = contentEl.cloneNode(true);
+  clone.querySelectorAll(".report-download-bar").forEach(function(el) { el.remove(); });
+  var md = htmlToPlainMarkdown(clone.innerHTML);
+  if (!md.trim()) return;
+  var now = new Date();
+  var ts = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") + "-" + String(now.getHours()).padStart(2, "0") + "-" + String(now.getMinutes()).padStart(2, "0");
+  var label = aiMsg.querySelector(".label");
+  var prefix = label && label.textContent ? label.textContent.replace(/\s+/g, "-").toLowerCase() : "resposta";
+  downloadMarkdown(md, prefix + "-" + ts + ".md");
+  var orig = btn.innerHTML;
+  btn.innerHTML = "&#10003; Baixado!";
+  btn.classList.add("copied");
+  setTimeout(function() { btn.innerHTML = orig; btn.classList.remove("copied"); }, 2000);
 }
 
 function formatErrorMessage(err) {
@@ -4224,6 +5594,7 @@ function sendWithImages(query, uploadResults, convId, aiMsgEl) {
     let ws;
     try {
       ws = new WebSocket(wsUrl);
+      _activeWs = ws;
     } catch (e) {
       reject(new Error("Falha ao conectar WebSocket: " + e.message));
       return;
@@ -4372,12 +5743,1079 @@ function sendWithImages(query, uploadResults, convId, aiMsgEl) {
   });
 }
 
+// --- MCP Direct Client (streamable HTTP, JSON-RPC 2.0) ---
+
+const MCP_DIRECT_SERVERS = {
+  datawrapper: {
+    name: "DataWrapper",
+    icon: "\u{1F4CA}",
+    theme: "datawrapper",
+    serverUrl: "https://aideployment-prod.plexus.gcs.int.thomsonreuters.com/208585/datawrapper-mcp/mcp",
+    healthUrl: "https://aideployment-prod.plexus.gcs.int.thomsonreuters.com/208585/datawrapper-mcp/healthz",
+    sessionId: null,
+    initialized: false,
+    tools: null
+  }
+};
+
+var directMcpIdCounter = 1;
+
+function buildJsonRpc(method, params, isNotification) {
+  var msg = { jsonrpc: "2.0", method: method };
+  if (params) msg.params = params;
+  if (!isNotification) msg.id = directMcpIdCounter++;
+  return msg;
+}
+
+function parseSseData(raw) {
+  if (typeof raw !== "string") return raw;
+  var lines = raw.split("\n");
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (line.startsWith("data: ")) {
+      try { return JSON.parse(line.substring(6)); } catch (_) {}
+    }
+  }
+  try { return JSON.parse(raw); } catch (_) {}
+  return raw;
+}
+
+async function sendDirectMcpRequest(serverUrl, jsonRpcMsg, extraHeaders, serverKey) {
+  var headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+  };
+  if (extraHeaders) {
+    for (var k in extraHeaders) headers[k] = extraHeaders[k];
+  }
+  if (token) headers["Authorization"] = "Bearer " + token;
+
+  if (serverKey && MCP_DIRECT_SERVERS[serverKey] && MCP_DIRECT_SERVERS[serverKey].sessionId) {
+    headers["Mcp-Session-Id"] = MCP_DIRECT_SERVERS[serverKey].sessionId;
+  }
+
+  return new Promise(function(resolve, reject) {
+    chrome.runtime.sendMessage({
+      type: "API_REQUEST",
+      url: serverUrl,
+      method: "POST",
+      headers: headers,
+      body: jsonRpcMsg
+    }, function(resp) {
+      if (!resp) { reject(new Error("Sem resposta do background")); return; }
+      if (resp.error) { reject(new Error(resp.error)); return; }
+
+      if (resp.respHeaders && resp.respHeaders["mcp-session-id"] && serverKey && MCP_DIRECT_SERVERS[serverKey]) {
+        MCP_DIRECT_SERVERS[serverKey].sessionId = resp.respHeaders["mcp-session-id"];
+      }
+
+      var data = resp.data;
+      if (typeof data === "string") data = parseSseData(data);
+
+      if (data && data.error) {
+        reject(new Error(data.error.message || JSON.stringify(data.error)));
+      } else if (data) {
+        resolve(data);
+      } else {
+        reject(new Error("Resposta vazia do MCP server"));
+      }
+    });
+  });
+}
+
+async function initDirectMcpSession(serverKey) {
+  var server = MCP_DIRECT_SERVERS[serverKey];
+  if (!server) throw new Error("Servidor MCP desconhecido: " + serverKey);
+
+  var initMsg = buildJsonRpc("initialize", {
+    protocolVersion: "2024-11-05",
+    capabilities: { roots: { listChanged: true } },
+    clientInfo: { name: "IA Browser", version: "1.2.0" }
+  });
+
+  var result = await sendDirectMcpRequest(server.serverUrl, initMsg, null, serverKey);
+  if (result && result.result) {
+    server.initialized = true;
+    server.capabilities = result.result.capabilities || {};
+    server.serverInfo = result.result.serverInfo || {};
+  }
+
+  var notifMsg = buildJsonRpc("notifications/initialized", {}, true);
+  try { await sendDirectMcpRequest(server.serverUrl, notifMsg, null, serverKey); } catch (_) {}
+
+  return result ? result.result : null;
+}
+
+async function listDirectMcpTools(serverKey) {
+  var server = MCP_DIRECT_SERVERS[serverKey];
+  if (!server) throw new Error("Servidor MCP desconhecido: " + serverKey);
+  if (!server.initialized) await initDirectMcpSession(serverKey);
+
+  var msg = buildJsonRpc("tools/list", {});
+  var result = await sendDirectMcpRequest(server.serverUrl, msg, null, serverKey);
+  var tools = (result && result.result && result.result.tools) ? result.result.tools : [];
+  server.tools = tools;
+  return tools;
+}
+
+async function callDirectMcpTool(serverKey, toolName, args, timeoutMs) {
+  var server = MCP_DIRECT_SERVERS[serverKey];
+  if (!server) throw new Error("Servidor MCP desconhecido: " + serverKey);
+  if (!server.initialized) await initDirectMcpSession(serverKey);
+
+  var msg = buildJsonRpc("tools/call", { name: toolName, arguments: args || {} });
+  var effectiveTimeout = timeoutMs || 30000;
+
+  var result = await Promise.race([
+    sendDirectMcpRequest(server.serverUrl, msg, null, serverKey),
+    new Promise(function(_, reject) {
+      setTimeout(function() { reject(new Error("Timeout (" + (effectiveTimeout / 1000) + "s) chamando " + toolName)); }, effectiveTimeout);
+    })
+  ]).catch(async function(err) {
+    if (err.message && (err.message.indexOf("session") !== -1 || err.message.indexOf("Session") !== -1 || err.message.indexOf("Timeout") !== -1)) {
+      console.log("[MCP-Direct] Re-inicializando sessao " + serverKey + " apos erro: " + err.message);
+      server.initialized = false;
+      server.sessionId = null;
+      await initDirectMcpSession(serverKey);
+      return await sendDirectMcpRequest(server.serverUrl, msg, null, serverKey);
+    }
+    throw err;
+  });
+
+  if (result && result.result) {
+    var content = result.result.content || [];
+    if (content.length === 1 && content[0].type === "text") return content[0].text;
+    if (content.length === 1 && content[0].type === "image") return content[0];
+    return content;
+  }
+  return result;
+}
+
+async function checkDirectMcpHealth(serverKey) {
+  var server = MCP_DIRECT_SERVERS[serverKey];
+  if (!server || !server.healthUrl) return false;
+  try {
+    var resp = await new Promise(function(resolve) {
+      chrome.runtime.sendMessage({
+        type: "API_REQUEST",
+        url: server.healthUrl,
+        method: "GET",
+        headers: token ? { "Authorization": "Bearer " + token } : {}
+      }, resolve);
+    });
+    return resp && !resp.error && resp.status >= 200 && resp.status < 300;
+  } catch (_) {
+    return false;
+  }
+}
+
+function dwBuildAdoContext() {
+  var ctx = "";
+  if (adoOrgName) ctx += " Organizacao Azure DevOps: " + adoOrgName + ".";
+  if (adoProject) ctx += " Projeto: " + adoProject + ".";
+  if (adoTeam) ctx += " Team: " + adoTeam + ".";
+  return ctx;
+}
+
+var DW_METRIC_OPTIONS = {
+  "3b988423-8cae-4e21-aea2-7ebacb6ce09c": [
+    { id: "sn-inc-priority", label: "Incidentes por Prioridade", getPrompt: function() { return "Liste a contagem de incidentes dos ultimos 30 dias agrupados por prioridade. Responda SOMENTE com JSON puro, sem markdown, sem texto extra, neste formato exato: [{\"label\":\"P1\",\"value\":12},{\"label\":\"P2\",\"value\":34}]. Inclua todas as prioridades que existirem (P1, P2, P3, P4, P5)."; } },
+    { id: "sn-inc-state", label: "Incidentes por Estado", getPrompt: function() { return "Liste a contagem de incidentes dos ultimos 30 dias agrupados por estado (New, In Progress, On Hold, Resolved, Closed). Responda SOMENTE com JSON puro, sem markdown, sem texto extra, neste formato exato: [{\"label\":\"New\",\"value\":5},{\"label\":\"In Progress\",\"value\":10}]."; } },
+    { id: "sn-inc-category", label: "Incidentes por Categoria (Top 10)", getPrompt: function() { return "Liste as 10 categorias de incidentes com mais ocorrencias nos ultimos 30 dias. Responda SOMENTE com JSON puro, sem markdown, sem texto extra, neste formato exato: [{\"label\":\"Network\",\"value\":45},{\"label\":\"Software\",\"value\":32}]."; } },
+    { id: "sn-sla", label: "SLA Cumprido vs Violado", getPrompt: function() { return "Conte quantos incidentes dos ultimos 30 dias tiveram SLA cumprido e quantos tiveram SLA violado. Responda SOMENTE com JSON puro, sem markdown, sem texto extra: [{\"label\":\"SLA Cumprido\",\"value\":80},{\"label\":\"SLA Violado\",\"value\":15}]."; } }
+  ],
+  "689f22d1-0617-44cf-9845-57e2af81fb31": [
+    { id: "ado-board-state", label: "Board — Cards por Coluna", chartTitle: "Cards por Coluna do Board", getPrompt: function() { return "Busque TODOS os work items do board do projeto." + dwBuildAdoContext() + " Agrupe por estado/coluna do board (ex: New, Active, Development, Testing, QA, UAT, Resolved, Closed, Done). Conte quantos cards estao em cada coluna. Responda SOMENTE com JSON puro: [{\"label\":\"New\",\"value\":5},{\"label\":\"Active\",\"value\":12},{\"label\":\"Development\",\"value\":8}]. Inclua TODAS as colunas que tiverem cards. SOMENTE o JSON array, sem texto."; } },
+    { id: "ado-sprint-progress", label: "Sprint Atual — Progresso", chartTitle: "Sprint Atual — Planejado vs Concluido", getPrompt: function() { return "Busque os work items da sprint/iteracao atual (mais recente) do projeto." + dwBuildAdoContext() + " Conte: quantos estao planejados (total de items na sprint), quantos estao concluidos (Closed/Done/Resolved), quantos estao em andamento (Active/Development/Testing), e quantos estao pendentes (New). Responda SOMENTE com JSON: [{\"label\":\"Concluidos\",\"value\":15},{\"label\":\"Em Andamento\",\"value\":8},{\"label\":\"Pendentes\",\"value\":3}]. SOMENTE o JSON array."; } },
+    { id: "ado-wi-type", label: "Work Items por Tipo", chartTitle: "Work Items por Tipo", getPrompt: function() { return "Busque work items do projeto e liste a contagem agrupada por tipo (Bug, Task, User Story, Feature, Epic, Activity, Change Request, Service Request e qualquer outro tipo que existir)." + dwBuildAdoContext() + " Responda SOMENTE com JSON: [{\"label\":\"Bug\",\"value\":12},{\"label\":\"Feature\",\"value\":34}]. SOMENTE o JSON array."; } },
+    { id: "ado-assignee", label: "Carga por Responsavel", chartTitle: "Work Items Ativos por Responsavel", getPrompt: function() { return "Busque work items ativos (estados New, Active, Development, Testing, In Progress) do projeto." + dwBuildAdoContext() + " Agrupe por pessoa atribuida (Assigned To) e conte quantos items cada pessoa tem. Liste os 12 com mais items. Responda SOMENTE com JSON: [{\"label\":\"Nome Pessoa\",\"value\":8},{\"label\":\"Outro Nome\",\"value\":6}]. SOMENTE o JSON array."; } },
+    { id: "ado-bugs", label: "Bugs — Abertos vs Resolvidos", chartTitle: "Bugs — Status", getPrompt: function() { return "Busque TODOS os bugs do projeto." + dwBuildAdoContext() + " Conte quantos estao abertos (New ou Active) e quantos estao resolvidos (Resolved ou Closed). Responda SOMENTE com JSON: [{\"label\":\"Abertos\",\"value\":18},{\"label\":\"Resolvidos\",\"value\":12}]. SOMENTE o JSON array."; } },
+    { id: "ado-aging", label: "Cards Envelhecidos (Aging)", chartTitle: "Cards por Tempo sem Atualização", getPrompt: function() { return "Busque work items ativos (New ou Active) do projeto." + dwBuildAdoContext() + " Para cada item verifique ha quanto tempo foi atualizado. Agrupe em faixas: Menos de 7 dias, 7-14 dias, 15-30 dias, Mais de 30 dias. Conte quantos items estao em cada faixa. Responda SOMENTE com JSON: [{\"label\":\"< 7 dias\",\"value\":10},{\"label\":\"7-14 dias\",\"value\":5},{\"label\":\"15-30 dias\",\"value\":3},{\"label\":\"> 30 dias\",\"value\":2}]. SOMENTE o JSON array."; } },
+    { id: "ado-sprint-velocity", label: "Velocity (Ultimas Sprints)", chartTitle: "Velocity — Items Concluidos por Sprint", getPrompt: function() { return "Busque as iteracoes/sprints mais recentes do projeto (ultimas 4 a 6 sprints)." + dwBuildAdoContext() + " Para cada sprint, conte quantos work items foram concluidos (Closed/Done/Resolved). Responda SOMENTE com JSON: [{\"label\":\"Sprint 1 nome\",\"value\":15},{\"label\":\"Sprint 2 nome\",\"value\":12}]. Ordene da sprint mais antiga para a mais recente. SOMENTE o JSON array."; } },
+    { id: "ado-priority", label: "Work Items por Prioridade", chartTitle: "Work Items por Prioridade", getPrompt: function() { return "Busque work items ativos do projeto (estados New, Active)." + dwBuildAdoContext() + " Agrupe por prioridade (Priority field: 1=Critical, 2=High, 3=Medium, 4=Low ou os nomes que existirem). Conte quantos items em cada prioridade. Responda SOMENTE com JSON: [{\"label\":\"Critical\",\"value\":2},{\"label\":\"High\",\"value\":8},{\"label\":\"Medium\",\"value\":15},{\"label\":\"Low\",\"value\":5}]. SOMENTE o JSON array."; } }
+  ]
+};
+
+function showDataWrapperForm() {
+  ensureActiveConversation();
+  removeOnboardingIfNeeded();
+
+  var sourceOptions = '';
+  sourceOptions += '<option value="">— Selecione —</option>';
+  sourceOptions += '<option value="3b988423-8cae-4e21-aea2-7ebacb6ce09c">ServiceNow</option>';
+  sourceOptions += '<option value="689f22d1-0617-44cf-9845-57e2af81fb31">Azure DevOps</option>';
+
+  var formHtml =
+    '<div class="dw-form">' +
+      '<div class="dw-form-title">Criar Grafico — DataWrapper</div>' +
+      '<label class="dw-label">Fonte de dados</label>' +
+      '<select class="dw-select" id="dwSource">' + sourceOptions + '</select>' +
+      '<label class="dw-label">Metrica</label>' +
+      '<select class="dw-select" id="dwMetric" disabled><option value="">— Selecione a fonte primeiro —</option></select>' +
+      '<div class="dw-fetch-area">' +
+        '<button type="button" class="dw-btn-fetch" id="dwFetch" disabled>Buscar Dados</button>' +
+        '<span class="dw-fetch-status" id="dwFetchStatus"></span>' +
+      '</div>' +
+      '<div id="dwDataCheckboxes" class="dw-checkboxes-area" style="display:none;">' +
+        '<label class="dw-label"><strong>Selecione os dados para o grafico:</strong></label>' +
+        '<div class="dw-check-actions">' +
+          '<button type="button" class="dw-btn-check-all" id="dwCheckAll">Marcar todos</button>' +
+          '<button type="button" class="dw-btn-check-all" id="dwUncheckAll">Desmarcar todos</button>' +
+        '</div>' +
+        '<div id="dwCheckboxList"></div>' +
+      '</div>' +
+      '<div id="dwManualSection" style="display:none;">' +
+        '<label class="dw-label">Ou adicione dados manualmente:</label>' +
+        '<div id="dwDataRows"></div>' +
+        '<button type="button" class="dw-btn-add-row" id="dwAddRow">+ Adicionar linha</button>' +
+      '</div>' +
+      '<label class="dw-label">Titulo do grafico</label>' +
+      '<input type="text" class="dw-input" id="dwTitle" placeholder="Preenchido automaticamente apos buscar dados" />' +
+      '<label class="dw-label">Tipo de grafico</label>' +
+      '<select class="dw-select" id="dwType">' +
+        '<option value="bar">Barras horizontais</option>' +
+        '<option value="column">Colunas verticais</option>' +
+        '<option value="line">Linhas / Tendencia</option>' +
+        '<option value="donut">Pizza / Donut</option>' +
+        '<option value="area">Area</option>' +
+        '<option value="scatter">Dispersao (scatter)</option>' +
+        '<option value="stacked_bar">Barras empilhadas</option>' +
+        '<option value="multiple_column">Colunas agrupadas</option>' +
+      '</select>' +
+      '<div class="dw-form-actions">' +
+        '<button type="button" class="dw-btn-submit" id="dwSubmit" disabled>Gerar Grafico</button>' +
+        '<button type="button" class="dw-btn-cancel" id="dwCancel">Cancelar</button>' +
+      '</div>' +
+    '</div>';
+
+  var msgEl = document.createElement("div");
+  msgEl.className = "msg ai";
+  var label = document.createElement("div");
+  label.className = "label";
+  label.textContent = "DataWrapper";
+  label.style.color = "#e74c3c";
+  msgEl.appendChild(label);
+  var content = document.createElement("div");
+  content.className = "md-content";
+  content.innerHTML = formHtml;
+  msgEl.appendChild(content);
+  chatArea.appendChild(msgEl);
+  chatArea.scrollTop = chatArea.scrollHeight;
+
+  var selSource = document.getElementById("dwSource");
+  var selMetric = document.getElementById("dwMetric");
+  var btnFetch = document.getElementById("dwFetch");
+  var fetchStatus = document.getElementById("dwFetchStatus");
+  var checkboxArea = document.getElementById("dwDataCheckboxes");
+  var checkboxList = document.getElementById("dwCheckboxList");
+  var manualSection = document.getElementById("dwManualSection");
+  var titleInput = document.getElementById("dwTitle");
+  var btnSubmit = document.getElementById("dwSubmit");
+  var btnCancel = document.getElementById("dwCancel");
+
+  selSource.addEventListener("change", function() {
+    var wfId = selSource.value;
+    selMetric.innerHTML = "";
+    checkboxArea.style.display = "none";
+    checkboxList.innerHTML = "";
+    btnSubmit.disabled = true;
+    if (!wfId) {
+      selMetric.innerHTML = '<option value="">— Selecione a fonte primeiro —</option>';
+      selMetric.disabled = true;
+      btnFetch.disabled = true;
+      return;
+    }
+    var metrics = DW_METRIC_OPTIONS[wfId] || [];
+    selMetric.innerHTML = '<option value="">— Selecione a metrica —</option>';
+    for (var i = 0; i < metrics.length; i++) {
+      selMetric.innerHTML += '<option value="' + metrics[i].id + '">' + metrics[i].label + '</option>';
+    }
+    selMetric.disabled = false;
+    btnFetch.disabled = true;
+  });
+
+  selMetric.addEventListener("change", function() {
+    btnFetch.disabled = !selMetric.value;
+  });
+
+  btnFetch.addEventListener("click", function() {
+    var wfId = selSource.value;
+    var metricId = selMetric.value;
+    if (!wfId || !metricId) return;
+    var metrics = DW_METRIC_OPTIONS[wfId] || [];
+    var metric = metrics.find(function(m) { return m.id === metricId; });
+    if (!metric) return;
+
+    btnFetch.disabled = true;
+    fetchStatus.textContent = "Buscando dados...";
+    fetchStatus.className = "dw-fetch-status dw-loading";
+    checkboxArea.style.display = "none";
+    checkboxList.innerHTML = "";
+    btnSubmit.disabled = true;
+
+    var fetchPrompt = metric.getPrompt();
+    console.log("[DW-Fetch] Prompt:", fetchPrompt);
+    sendViaMcpAgent(fetchPrompt, null, null, wfId, null, 120000).then(function(result) {
+      var answer = result.answer || "";
+      console.log("[DW-Fetch] Agent response length:", answer.length, "preview:", answer.substring(0, 300));
+      var parsed = dwParseJsonFromAnswer(answer);
+      if (parsed.length === 0) {
+        fetchStatus.textContent = "Nao foi possivel extrair dados estruturados.";
+        fetchStatus.className = "dw-fetch-status dw-error";
+        var rawPreview = answer.length > 600 ? answer.substring(0, 600) + "..." : answer;
+        var rawDiv = document.createElement("div");
+        rawDiv.className = "dw-raw-response";
+        rawDiv.innerHTML = '<label class="dw-label">Resposta do agente (sem dados estruturados):</label>' +
+          '<div class="dw-raw-text">' + escapeHtml(rawPreview) + '</div>';
+        checkboxArea.style.display = "none";
+        var existingRaw = content.querySelector(".dw-raw-response");
+        if (existingRaw) existingRaw.remove();
+        content.querySelector(".dw-form").appendChild(rawDiv);
+        manualSection.style.display = "block";
+        dwSetupManualRows(manualSection);
+        btnSubmit.disabled = false;
+        btnFetch.disabled = false;
+        return;
+      }
+      fetchStatus.textContent = parsed.length + " itens encontrados";
+      fetchStatus.className = "dw-fetch-status dw-success";
+      checkboxArea.style.display = "block";
+      manualSection.style.display = "none";
+      checkboxList.innerHTML = "";
+      for (var i = 0; i < parsed.length; i++) {
+        var item = parsed[i];
+        var row = document.createElement("label");
+        row.className = "dw-check-row";
+        row.innerHTML =
+          '<input type="checkbox" checked class="dw-check" data-label="' + escapeHtml(item.label) + '" data-value="' + item.value + '" />' +
+          '<span class="dw-check-label">' + escapeHtml(item.label) + '</span>' +
+          '<span class="dw-check-value">' + item.value + '</span>';
+        checkboxList.appendChild(row);
+      }
+      titleInput.value = metric.chartTitle || metric.label;
+      btnSubmit.disabled = false;
+      btnFetch.disabled = false;
+    }).catch(function(err) {
+      fetchStatus.textContent = "Erro: " + (err.message || "falha na consulta");
+      fetchStatus.className = "dw-fetch-status dw-error";
+      manualSection.style.display = "block";
+      dwSetupManualRows(manualSection);
+      btnSubmit.disabled = false;
+      btnFetch.disabled = false;
+    });
+  });
+
+  var btnCheckAll = document.getElementById("dwCheckAll");
+  var btnUncheckAll = document.getElementById("dwUncheckAll");
+  btnCheckAll.addEventListener("click", function() {
+    checkboxList.querySelectorAll(".dw-check").forEach(function(cb) { cb.checked = true; });
+  });
+  btnUncheckAll.addEventListener("click", function() {
+    checkboxList.querySelectorAll(".dw-check").forEach(function(cb) { cb.checked = false; });
+  });
+
+  if (btnSubmit) btnSubmit.addEventListener("click", function() { submitDataWrapperChart(msgEl); });
+  if (btnCancel) btnCancel.addEventListener("click", function() { msgEl.remove(); });
+}
+
+function dwParseJsonFromAnswer(answer) {
+  console.log("[DW-Parse] Raw answer length:", answer.length, "preview:", answer.substring(0, 500));
+
+  // Strategy 1: find JSON array in ```json ``` code block
+  var codeBlockMatch = answer.match(/```(?:json)?\s*(\[[\s\S]*?\])\s*```/);
+  if (codeBlockMatch) {
+    var parsed1 = dwTryParseArray(codeBlockMatch[1]);
+    if (parsed1.length > 0) return parsed1;
+  }
+
+  // Strategy 2: find raw JSON array (greedy to catch nested objects)
+  var rawMatch = answer.match(/\[[\s\S]*\]/);
+  if (rawMatch) {
+    var parsed2 = dwTryParseArray(rawMatch[0]);
+    if (parsed2.length > 0) return parsed2;
+  }
+
+  // Strategy 3: extract label:value pairs from markdown table rows (| Label | 123 |)
+  var tableRows = answer.match(/\|[^|\n]+\|[^|\n]*\d+[^|\n]*\|/g);
+  if (tableRows && tableRows.length > 0) {
+    var tableData = [];
+    for (var t = 0; t < tableRows.length; t++) {
+      var cells = tableRows[t].split("|").map(function(c) { return c.trim(); }).filter(Boolean);
+      if (cells.length >= 2) {
+        var lbl = cells[0].replace(/\*\*/g, "").replace(/^[-:]+$/, "").trim();
+        var nums = cells[cells.length - 1].match(/(\d+)/);
+        if (lbl && nums && !/^[-:]+$/.test(lbl)) {
+          tableData.push({ label: lbl, value: parseInt(nums[1], 10) });
+        }
+      }
+    }
+    if (tableData.length > 0) {
+      console.log("[DW-Parse] Extracted from table:", tableData.length, "items");
+      return tableData;
+    }
+  }
+
+  // Strategy 4: extract "Label: 123" or "Label - 123" patterns from plain text
+  var linePattern = /^[*\-•]?\s*(.+?)[\s:–—-]+(\d+)\s*$/gm;
+  var lineData = [];
+  var lm;
+  while ((lm = linePattern.exec(answer)) !== null) {
+    var cleanLabel = lm[1].replace(/\*\*/g, "").replace(/^#+\s*/, "").trim();
+    if (cleanLabel && cleanLabel.length < 80) {
+      lineData.push({ label: cleanLabel, value: parseInt(lm[2], 10) });
+    }
+  }
+  if (lineData.length >= 2) {
+    console.log("[DW-Parse] Extracted from text lines:", lineData.length, "items");
+    return lineData;
+  }
+
+  console.log("[DW-Parse] Could not extract structured data");
+  return [];
+}
+
+function dwTryParseArray(jsonStr) {
+  try {
+    var arr = JSON.parse(jsonStr);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function(item) {
+      if (!item || typeof item !== "object") return false;
+      var hasLabel = typeof item.label === "string" || typeof item.name === "string" || typeof item.category === "string";
+      var hasValue = typeof item.value === "number" || typeof item.count === "number" || typeof item.total === "number";
+      return hasLabel && hasValue;
+    }).map(function(item) {
+      var label = item.label || item.name || item.category || "?";
+      var value = typeof item.value === "number" ? item.value : (typeof item.count === "number" ? item.count : item.total);
+      return { label: String(label).trim(), value: Number(value) };
+    });
+  } catch (_) {
+    return [];
+  }
+}
+
+function dwSetupManualRows(section) {
+  var container = section.querySelector("#dwDataRows");
+  if (!container || container.children.length > 0) return;
+  for (var i = 0; i < 3; i++) dwAddManualRow(container, "", "");
+  var btnAdd = section.querySelector("#dwAddRow");
+  if (btnAdd && !btnAdd._bound) {
+    btnAdd._bound = true;
+    btnAdd.addEventListener("click", function() { dwAddManualRow(container, "", ""); });
+  }
+}
+
+function dwAddManualRow(container, lbl, val) {
+  var row = document.createElement("div");
+  row.className = "dw-data-row";
+  row.innerHTML =
+    '<input type="text" class="dw-input dw-lbl" placeholder="Rotulo (ex: P1)" value="' + (lbl || "") + '" />' +
+    '<input type="number" class="dw-input dw-val" placeholder="Valor" value="' + (val || "") + '" step="any" />' +
+    '<button type="button" class="dw-btn-rm" title="Remover">&times;</button>';
+  row.querySelector(".dw-btn-rm").addEventListener("click", function() { row.remove(); });
+  container.appendChild(row);
+}
+
+async function submitDataWrapperChart(formMsgEl) {
+  var titleEl = document.getElementById("dwTitle");
+  var typeEl = document.getElementById("dwType");
+  if (!titleEl || !typeEl) return;
+
+  var title = titleEl.value.trim() || "Grafico";
+  var chartType = typeEl.value;
+
+  var records = [];
+  var checkboxes = document.querySelectorAll("#dwCheckboxList .dw-check:checked");
+  if (checkboxes.length > 0) {
+    checkboxes.forEach(function(cb) {
+      var lbl = cb.getAttribute("data-label");
+      var val = parseFloat(cb.getAttribute("data-value"));
+      if (lbl && !isNaN(val)) records.push({ label: lbl, value: val });
+    });
+  } else {
+    var rows = document.querySelectorAll("#dwDataRows .dw-data-row");
+    for (var i = 0; i < rows.length; i++) {
+      var lblInput = rows[i].querySelector(".dw-lbl");
+      var valInput = rows[i].querySelector(".dw-val");
+      if (lblInput && valInput) {
+        var lbl = lblInput.value.trim();
+        var val = parseFloat(valInput.value);
+        if (lbl && !isNaN(val)) records.push({ label: lbl, value: val });
+      }
+    }
+  }
+
+  if (records.length === 0) {
+    addSystemMsg("Preencha ao menos uma linha com rotulo e valor.");
+    return;
+  }
+
+  formMsgEl.remove();
+
+  var sourceLabel = "";
+  var srcEl = document.getElementById("dwSource");
+  if (srcEl && srcEl.value === "689f22d1-0617-44cf-9845-57e2af81fb31") sourceLabel = "Azure DevOps";
+  else if (srcEl && srcEl.value === "3b988423-8cae-4e21-aea2-7ebacb6ce09c") sourceLabel = "ServiceNow";
+
+  var built = dwBuildChartConfig(title, records, chartType, sourceLabel || "IA Browser");
+
+  addUserMsg("Criar Grafico: " + title + " (" + built.chartType + ", " + built.records.length + " dados)");
+  var aiMsgEl = addAiMsgStart("DataWrapper");
+  var progressMd = "## Criando grafico: " + title + "\n\n";
+  progressMd += "> Tipo: **" + built.chartType + "** | Dados: **" + built.records.length + " itens**\n\n";
+
+  try {
+    progressMd += "> Inicializando sessao DataWrapper...\n";
+    setAiMsgContent(aiMsgEl, progressMd);
+    var dwServer = MCP_DIRECT_SERVERS["datawrapper"];
+    if (dwServer) { dwServer.initialized = false; dwServer.sessionId = null; }
+    await initDirectMcpSession("datawrapper");
+
+    progressMd += "> Enviando para DataWrapper...\n";
+    setAiMsgContent(aiMsgEl, progressMd);
+
+    var createResult = await callDirectMcpTool("datawrapper", "create_chart", {
+      data: built.records,
+      chart_type: built.chartType,
+      chart_config: built.config
+    }, 30000);
+    console.log("[DataWrapper] create_chart result:", createResult);
+
+    var chartId = dwExtractChartId(createResult);
+
+    if (!chartId) {
+      progressMd += "\n**Criado mas sem chart_id retornado.**\n" + JSON.stringify(createResult).substring(0, 300);
+      setAiMsgContent(aiMsgEl, progressMd);
+      return;
+    }
+
+    progressMd += "> Grafico criado (id: " + chartId + "). Publicando...\n";
+    setAiMsgContent(aiMsgEl, progressMd);
+
+    var pubResult = await callDirectMcpTool("datawrapper", "publish_chart", { chart_id: chartId }, 30000);
+    console.log("[DataWrapper] publish result:", pubResult);
+
+    var publicUrl = "";
+    if (typeof pubResult === "string") {
+      try { publicUrl = JSON.parse(pubResult).public_url || ""; } catch (_) {}
+      if (!publicUrl) {
+        var urlMatch = pubResult.match(/https:\/\/datawrapper\.dwcdn\.net\/[^\s"]+/);
+        if (urlMatch) publicUrl = urlMatch[0];
+      }
+    }
+
+    progressMd += "> Publicado! Exportando imagem...\n";
+    setAiMsgContent(aiMsgEl, progressMd);
+
+    var pngResult = await callDirectMcpTool("datawrapper", "export_chart_png", { chart_id: chartId, width: 700, zoom: 2, transparent: true }, 30000);
+
+    progressMd = "## " + title + "\n\n";
+    if (pngResult && pngResult.data) {
+      progressMd += "![" + title + "](data:image/png;base64," + pngResult.data + ")\n\n";
+    }
+    if (publicUrl) {
+      progressMd += "[Abrir no DataWrapper](" + publicUrl + ")\n\n";
+    }
+    progressMd += "> chart_id: `" + chartId + "` | Tipo: " + built.chartType + " | " + built.records.length + " dados\n";
+    setAiMsgContent(aiMsgEl, progressMd);
+  } catch (err) {
+    console.error("[DataWrapper] Erro:", err);
+    progressMd += "\n**ERRO:** " + (err.message || "Erro desconhecido") + "\n";
+    setAiMsgContent(aiMsgEl, progressMd);
+  }
+
+  isProcessing = false;
+  inputField.disabled = false;
+  resetSendBtn();
+}
+
+async function testMcpFetch(source, customPrompt) {
+  if (!token) await checkToken();
+  if (!token) { addSystemMsg("Faca login antes de usar /test-fetch."); return; }
+
+  var sourceMap = {
+    ado: "689f22d1-0617-44cf-9845-57e2af81fb31",
+    servicenow: "3b988423-8cae-4e21-aea2-7ebacb6ce09c",
+    sn: "3b988423-8cae-4e21-aea2-7ebacb6ce09c"
+  };
+  var wfId = sourceMap[source];
+  if (!wfId) {
+    addSystemMsg("Fonte invalida: \"" + source + "\"\n\nUse: `/test-fetch ado` ou `/test-fetch servicenow`\n\nOpcional: `/test-fetch ado minha query customizada`");
+    return;
+  }
+
+  var agentConfig = MCP_AGENTS[wfId];
+  if (!agentConfig) { addSystemMsg("Agent nao encontrado para " + source); return; }
+
+  if (wfId === "689f22d1-0617-44cf-9845-57e2af81fb31" && (!adoOrgName || !adoPat)) {
+    addSystemMsg("ADO requer Org Name e PAT configurados. Vá em Configurações e preencha.");
+    return;
+  }
+
+  var adoContext = "";
+  if (wfId === "689f22d1-0617-44cf-9845-57e2af81fb31") {
+    if (adoOrgName) adoContext += " Organizacao: " + adoOrgName + ".";
+    if (adoProject) adoContext += " Projeto: " + adoProject + ".";
+    if (adoTeam) adoContext += " Team: " + adoTeam + ".";
+  }
+  var testPrompt = customPrompt || ('Voce DEVE usar a ferramenta search_work_items para buscar work items no Azure DevOps.' + adoContext + ' Busque work items criados nos ultimos 30 dias. Depois de obter os resultados, conte quantos existem de cada tipo (Bug, Task, User Story, Feature, Epic, Activity, Change Request, Service Request, etc). Responda SOMENTE com o JSON no formato: [{"label":"Bug","value":12},{"label":"Task","value":34}]. Nao inclua markdown, explicacoes ou texto adicional. SOMENTE o JSON array.');
+
+  var aiMsgEl = addAiMsgStart(agentConfig.name);
+  var md = "## Test Fetch: " + source.toUpperCase() + "\n\n";
+  md += "**Workflow:** `" + wfId + "`\n";
+  md += "**Prompt:** " + testPrompt.substring(0, 200) + "\n\n";
+  md += "> Conectando ao WebSocket...\n";
+  setAiMsgContent(aiMsgEl, md);
+
+  var startTime = Date.now();
+  try {
+    var result = await sendViaMcpAgent(testPrompt, null, aiMsgEl, wfId, null, 120000);
+    var elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    var answer = result.answer || "(vazio)";
+    var toolCalls = result.toolCalls || [];
+
+    md = "## Test Fetch: " + source.toUpperCase() + " (" + elapsed + "s)\n\n";
+    md += "**Workflow:** `" + wfId + "`\n\n";
+
+    if (toolCalls.length > 0) {
+      md += "### Tool Calls (" + toolCalls.length + ")\n";
+      for (var t = 0; t < toolCalls.length; t++) {
+        md += "- `" + (toolCalls[t].tool || toolCalls[t].type) + "`\n";
+      }
+      md += "\n";
+    }
+
+    md += "### Resposta Raw (" + answer.length + " chars)\n\n";
+    md += "```\n" + answer.substring(0, 2000) + (answer.length > 2000 ? "\n...(truncado)" : "") + "\n```\n\n";
+
+    var parsed = dwParseJsonFromAnswer(answer);
+    md += "### Parser Result\n\n";
+    if (parsed.length > 0) {
+      md += "**Extraidos " + parsed.length + " itens:**\n\n";
+      md += "| Label | Value |\n|-------|-------|\n";
+      for (var p = 0; p < parsed.length; p++) {
+        md += "| " + parsed[p].label + " | " + parsed[p].value + " |\n";
+      }
+    } else {
+      md += "**Nenhum dado estruturado extraido.** O parser tentou 4 estrategias (JSON code block, JSON raw, tabela Markdown, linhas texto) e nenhuma funcionou.\n";
+    }
+
+    setAiMsgContent(aiMsgEl, md);
+  } catch (err) {
+    var elapsed2 = ((Date.now() - startTime) / 1000).toFixed(1);
+    md = "## Test Fetch: " + source.toUpperCase() + " — ERRO (" + elapsed2 + "s)\n\n";
+    md += "**Erro:** " + (err.message || "desconhecido") + "\n";
+    setAiMsgContent(aiMsgEl, md);
+  }
+
+  isProcessing = false;
+  inputField.disabled = false;
+  resetSendBtn();
+}
+
+async function testChartSchema() {
+  var aiMsgEl = addAiMsgStart("DataWrapper");
+  var md = "## DataWrapper — Schema Discovery\n\n";
+
+  try {
+    md += "> Inicializando sessao...\n";
+    setAiMsgContent(aiMsgEl, md);
+    var dwServer = MCP_DIRECT_SERVERS["datawrapper"];
+    if (dwServer) { dwServer.initialized = false; dwServer.sessionId = null; }
+    await initDirectMcpSession("datawrapper");
+
+    md += "> Listando tools...\n";
+    setAiMsgContent(aiMsgEl, md);
+    var tools = await listDirectMcpTools("datawrapper");
+    md += "\n### Tools Disponiveis (" + tools.length + ")\n\n";
+    for (var t = 0; t < tools.length; t++) {
+      var tool = tools[t];
+      md += "**" + tool.name + "**";
+      if (tool.description) md += " — " + tool.description.substring(0, 120);
+      md += "\n";
+      if (tool.inputSchema && tool.inputSchema.properties) {
+        var props = tool.inputSchema.properties;
+        var required = tool.inputSchema.required || [];
+        var propKeys = Object.keys(props);
+        for (var p = 0; p < propKeys.length; p++) {
+          var pk = propKeys[p];
+          var prop = props[pk];
+          var req = required.indexOf(pk) >= 0 ? " **(required)**" : "";
+          md += "- `" + pk + "` (" + (prop.type || "object") + ")" + req;
+          if (prop.description) md += " — " + prop.description.substring(0, 150);
+          if (prop.enum) md += " — enum: " + JSON.stringify(prop.enum);
+          md += "\n";
+          if (prop.properties) {
+            var subKeys = Object.keys(prop.properties);
+            for (var s = 0; s < subKeys.length; s++) {
+              var sk = subKeys[s];
+              var sp = prop.properties[sk];
+              md += "  - `" + sk + "` (" + (sp.type || "object") + ")";
+              if (sp.description) md += " — " + sp.description.substring(0, 120);
+              if (sp.enum) md += " — enum: " + JSON.stringify(sp.enum);
+              md += "\n";
+              if (sp.properties) {
+                var deepKeys = Object.keys(sp.properties);
+                for (var d = 0; d < deepKeys.length; d++) {
+                  var dk = deepKeys[d];
+                  var dp = sp.properties[dk];
+                  md += "    - `" + dk + "` (" + (dp.type || "?") + ")";
+                  if (dp.description) md += " — " + dp.description.substring(0, 100);
+                  md += "\n";
+                }
+              }
+            }
+          }
+        }
+      }
+      md += "\n";
+    }
+
+    md += "### list_chart_types\n\n";
+    setAiMsgContent(aiMsgEl, md);
+    try {
+      var typesResult = await callDirectMcpTool("datawrapper", "list_chart_types", {}, 15000);
+      md += "```\n" + (typeof typesResult === "string" ? typesResult.substring(0, 2000) : JSON.stringify(typesResult, null, 2).substring(0, 2000)) + "\n```\n\n";
+    } catch (e) {
+      md += "> list_chart_types erro: " + e.message + "\n\n";
+    }
+
+    md += "### get_chart_schema (column)\n\n";
+    setAiMsgContent(aiMsgEl, md);
+    try {
+      var schemaResult = await callDirectMcpTool("datawrapper", "get_chart_schema", { chart_type: "column" }, 15000);
+      md += "```\n" + (typeof schemaResult === "string" ? schemaResult.substring(0, 3000) : JSON.stringify(schemaResult, null, 2).substring(0, 3000)) + "\n```\n\n";
+    } catch (e) {
+      md += "> get_chart_schema erro: " + e.message + "\n\n";
+    }
+
+    md += "### get_chart_schema (d3-bars)\n\n";
+    setAiMsgContent(aiMsgEl, md);
+    try {
+      var schemaResult2 = await callDirectMcpTool("datawrapper", "get_chart_schema", { chart_type: "d3-bars" }, 15000);
+      md += "```\n" + (typeof schemaResult2 === "string" ? schemaResult2.substring(0, 3000) : JSON.stringify(schemaResult2, null, 2).substring(0, 3000)) + "\n```\n\n";
+    } catch (e) {
+      md += "> get_chart_schema d3-bars erro: " + e.message + "\n\n";
+    }
+
+    setAiMsgContent(aiMsgEl, md);
+  } catch (err) {
+    md += "\n**ERRO:** " + (err.message || "desconhecido") + "\n";
+    setAiMsgContent(aiMsgEl, md);
+  }
+
+  isProcessing = false;
+  inputField.disabled = false;
+  resetSendBtn();
+}
+
+var DW_COLORS = ["#1B365D", "#00857C", "#E87722", "#4A90D9", "#2E7D32", "#8E44AD", "#B8860B", "#5B6770", "#1E88E5", "#C0392B", "#16A085", "#6A5ACD"];
+
+function dwBuildChartConfig(title, records, chartType, sourceName) {
+  records.sort(function(a, b) { return b.value - a.value; });
+
+  var colors = {};
+  for (var i = 0; i < records.length; i++) {
+    colors[records[i].label] = DW_COLORS[i % DW_COLORS.length];
+  }
+
+  var autoType = chartType;
+  if (!autoType || autoType === "auto") {
+    autoType = records.length > 6 ? "bar" : "column";
+  }
+
+  var source = sourceName || "IA Browser";
+  var now = new Date();
+  var months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  var dateStr = months[now.getMonth()] + " " + now.getFullYear();
+  var intro = source + " — " + dateStr;
+  if (adoProject) intro = source + " — " + adoProject + " — " + dateStr;
+
+  var showKey = autoType === "bar" || autoType === "stacked_bar" || records.length > 8;
+  var valueLabels = (autoType === "bar" || autoType === "stacked_bar") ? true : "always";
+
+  return {
+    config: {
+      title: title,
+      intro: intro,
+      source_name: "IA Browser",
+      source_url: "",
+      notes: "",
+      color_category: colors,
+      show_value_labels: valueLabels,
+      show_color_key: showKey,
+      bar_padding: 35,
+      plot_height_fixed: autoType === "bar" ? Math.max(300, records.length * 45) : 350,
+      y_grid: true,
+      x_grid: "off",
+      y_grid_labels: "outside",
+      y_grid_label_align: "left",
+      auto_dark_mode: true,
+      dark_mode_invert: false
+    },
+    chartType: autoType,
+    records: records
+  };
+}
+
+async function testDataWrapperPipeline() {
+  var aiMsgEl = addAiMsgStart("DataWrapper");
+  var md = "## Test DataWrapper — Design Experiment\n\n";
+
+  var testRecords = [
+    { label: "Feature", value: 17 },
+    { label: "Bug", value: 14 },
+    { label: "Story", value: 10 },
+    { label: "Change Request", value: 8 },
+    { label: "Service Request", value: 20 },
+    { label: "Activity", value: 25 },
+    { label: "Task", value: 4 }
+  ];
+
+  var startTime = Date.now();
+
+  try {
+    md += "> **Step 1:** Inicializando sessao...\n";
+    setAiMsgContent(aiMsgEl, md);
+    var dwServer = MCP_DIRECT_SERVERS["datawrapper"];
+    if (dwServer) { dwServer.initialized = false; dwServer.sessionId = null; }
+    await initDirectMcpSession("datawrapper");
+
+    md += "> **Step 2:** Criando chart com config profissional...\n";
+    setAiMsgContent(aiMsgEl, md);
+    var built = dwBuildChartConfig("Work Items por Tipo", testRecords, "auto", "Azure DevOps");
+    console.log("[test-dw] Built config:", JSON.stringify(built.config));
+
+    var createResult = await callDirectMcpTool("datawrapper", "create_chart", {
+      data: built.records,
+      chart_type: built.chartType,
+      chart_config: built.config
+    }, 30000);
+    console.log("[test-dw] create_chart raw:", createResult);
+
+    var chartId = dwExtractChartId(createResult);
+    if (!chartId) {
+      md += "\n**FALHA create_chart:**\n```\n" + JSON.stringify(createResult).substring(0, 500) + "\n```\n";
+      setAiMsgContent(aiMsgEl, md);
+      return;
+    }
+    md += "> chart_id: `" + chartId + "`\n\n";
+
+    md += "> **Step 3:** get_chart — inspecionando metadata...\n";
+    setAiMsgContent(aiMsgEl, md);
+    var chartInfo = await callDirectMcpTool("datawrapper", "get_chart", { chart_id: chartId }, 15000);
+    console.log("[test-dw] get_chart raw:", chartInfo);
+    md += "**get_chart response:**\n```\n" + (typeof chartInfo === "string" ? chartInfo.substring(0, 2000) : JSON.stringify(chartInfo, null, 2).substring(0, 2000)) + "\n```\n\n";
+
+    md += "> **Step 4:** update_chart — refinando estilo...\n";
+    setAiMsgContent(aiMsgEl, md);
+    try {
+      var updateResult = await callDirectMcpTool("datawrapper", "update_chart", {
+        chart_id: chartId,
+        chart_config: built.config
+      }, 15000);
+      console.log("[test-dw] update_chart raw:", updateResult);
+      md += "**update_chart:** OK\n\n";
+    } catch (ue) {
+      console.error("[test-dw] update_chart error:", ue);
+      md += "> update_chart erro: " + ue.message + "\n\n";
+    }
+
+    md += "> **Step 5:** Publicando e exportando PNG...\n";
+    setAiMsgContent(aiMsgEl, md);
+    await callDirectMcpTool("datawrapper", "publish_chart", { chart_id: chartId }, 30000);
+    var pngResult = await callDirectMcpTool("datawrapper", "export_chart_png", { chart_id: chartId, width: 700, zoom: 2, transparent: true }, 30000);
+
+    var elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    md = "## Test DataWrapper — Design (" + elapsed + "s)\n\n";
+    if (pngResult && pngResult.data) {
+      md += "![Chart](data:image/png;base64," + pngResult.data + ")\n\n";
+    }
+    md += "> chart_id: `" + chartId + "` | " + testRecords.length + " itens\n\n";
+    md += "**Config enviada:**\n```json\n" + JSON.stringify(built.config, null, 2) + "\n```\n";
+    setAiMsgContent(aiMsgEl, md);
+  } catch (err) {
+    md += "\n**ERRO:** " + (err.message || "desconhecido") + "\n";
+    setAiMsgContent(aiMsgEl, md);
+  }
+
+  isProcessing = false;
+  inputField.disabled = false;
+  resetSendBtn();
+}
+
+function dwExtractChartId(result) {
+  if (typeof result === "string") {
+    try { var p = JSON.parse(result); if (p.chart_id) return p.chart_id; } catch (_) {}
+    var m = result.match(/"chart_id"\s*:\s*"([^"]+)"/);
+    if (m) return m[1];
+  } else if (result && result.chart_id) {
+    return result.chart_id;
+  }
+  return null;
+}
+
+async function testFullPipeline(source) {
+  var sourceMap = { ado: "689f22d1-0617-44cf-9845-57e2af81fb31", servicenow: "3b988423-8cae-4e21-aea2-7ebacb6ce09c", sn: "3b988423-8cae-4e21-aea2-7ebacb6ce09c" };
+  var wfId = sourceMap[source];
+  if (!wfId) { addSystemMsg("Use: `/test-full ado` ou `/test-full servicenow`"); return; }
+  if (wfId === "689f22d1-0617-44cf-9845-57e2af81fb31" && (!adoOrgName || !adoPat)) {
+    addSystemMsg("ADO requer Org Name e PAT configurados."); return;
+  }
+
+  var aiMsgEl = addAiMsgStart("Test Full Pipeline");
+  var md = "## Test Full Pipeline: " + source.toUpperCase() + " → DataWrapper\n\n";
+  var startTime = Date.now();
+
+  try {
+    md += "> **Step 1/2:** Buscando dados reais do " + source.toUpperCase() + "...\n";
+    setAiMsgContent(aiMsgEl, md);
+
+    var adoCtx = "";
+    if (adoOrgName) adoCtx += " Organizacao: " + adoOrgName + ".";
+    if (adoProject) adoCtx += " Projeto: " + adoProject + ".";
+    var fetchPrompt = "Voce DEVE usar a ferramenta search_work_items para buscar work items no Azure DevOps." + adoCtx + " Busque work items criados nos ultimos 30 dias. Depois de obter os resultados, conte quantos existem de cada tipo (Bug, Task, User Story, Feature, Epic, etc). Responda SOMENTE com o JSON no formato: [{\"label\":\"Bug\",\"value\":12},{\"label\":\"Task\",\"value\":34}]. Nao inclua markdown, explicacoes ou texto adicional. SOMENTE o JSON array.";
+
+    var result = await sendViaMcpAgent(fetchPrompt, null, aiMsgEl, wfId, null, 120000);
+    var answer = result.answer || "";
+    var fetchElapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    md = "## Test Full Pipeline: " + source.toUpperCase() + " → DataWrapper\n\n";
+    md += "> **Step 1/2 completo** (" + fetchElapsed + "s)\n\n";
+    md += "**Resposta raw (" + answer.length + " chars):**\n```\n" + answer.substring(0, 800) + "\n```\n\n";
+
+    var parsed = dwParseJsonFromAnswer(answer);
+    md += "**Parser:** " + parsed.length + " itens extraidos\n\n";
+
+    if (parsed.length === 0) {
+      md += "**FALHA:** Nenhum dado estruturado. Pipeline interrompido.\n";
+      setAiMsgContent(aiMsgEl, md);
+      isProcessing = false; inputField.disabled = false; resetSendBtn();
+      return;
+    }
+
+    var allZero = parsed.every(function(p) { return p.value === 0; });
+    if (allZero) {
+      md += "**AVISO:** Todos os valores sao 0. Dados possivelmente incorretos.\n\n";
+    }
+
+    md += "| Label | Value |\n|-------|-------|\n";
+    for (var i = 0; i < parsed.length; i++) md += "| " + parsed[i].label + " | " + parsed[i].value + " |\n";
+    md += "\n";
+
+    md += "> **Step 2/2:** Criando grafico no DataWrapper...\n";
+    setAiMsgContent(aiMsgEl, md);
+
+    var dwServer = MCP_DIRECT_SERVERS["datawrapper"];
+    if (dwServer) { dwServer.initialized = false; dwServer.sessionId = null; }
+    await initDirectMcpSession("datawrapper");
+
+    var built = dwBuildChartConfig("Work Items por Tipo", parsed, "auto", "Azure DevOps");
+    var createResult = await callDirectMcpTool("datawrapper", "create_chart", {
+      data: built.records, chart_type: built.chartType, chart_config: built.config
+    }, 30000);
+
+    var chartId = dwExtractChartId(createResult);
+
+    if (!chartId) {
+      md += "\n**FALHA:** create_chart nao retornou chart_id.\n";
+      setAiMsgContent(aiMsgEl, md);
+      isProcessing = false; inputField.disabled = false; resetSendBtn();
+      return;
+    }
+
+    await callDirectMcpTool("datawrapper", "publish_chart", { chart_id: chartId }, 30000);
+    var pngResult = await callDirectMcpTool("datawrapper", "export_chart_png", { chart_id: chartId, width: 700, zoom: 2, transparent: true }, 30000);
+
+    var totalElapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    md = "## Full Pipeline: " + source.toUpperCase() + " → DataWrapper (" + totalElapsed + "s)\n\n";
+    if (pngResult && pngResult.data) {
+      md += "![Work Items](" + "data:image/png;base64," + pngResult.data + ")\n\n";
+    }
+    md += "> chart_id: `" + chartId + "` | " + parsed.length + " itens | Fetch: " + fetchElapsed + "s | Total: " + totalElapsed + "s\n";
+    setAiMsgContent(aiMsgEl, md);
+  } catch (err) {
+    md += "\n**ERRO:** " + (err.message || "desconhecido") + "\n";
+    setAiMsgContent(aiMsgEl, md);
+  }
+
+  isProcessing = false;
+  inputField.disabled = false;
+  resetSendBtn();
+}
+
+async function probeDirectMcp(serverKey) {
+  var server = MCP_DIRECT_SERVERS[serverKey];
+  if (!server) {
+    addSystemMsg("Servidor \"" + serverKey + "\" nao encontrado.\n\nDisponiveis: " + Object.keys(MCP_DIRECT_SERVERS).join(", "));
+    return;
+  }
+
+  addSystemMsg("Probe direto de **" + server.name + "**...");
+  var lines = [];
+  lines.push("## " + server.icon + " " + server.name + " — Probe Direto\n");
+
+  // Health check
+  var healthy = await checkDirectMcpHealth(serverKey);
+  lines.push("| Campo | Valor |");
+  lines.push("|-------|-------|");
+  lines.push("| **Health** | " + (healthy ? "✅ Online" : "❌ Offline/Inacessivel") + " |");
+  lines.push("| **URL** | `" + server.serverUrl + "` |");
+
+  if (!healthy) {
+    lines.push("\n**Server inacessivel.** Verifique VPN e conexao corporativa.");
+    addSystemMsg(lines.join("\n"));
+    return;
+  }
+
+  // Initialize session
+  try {
+    var initResult = await initDirectMcpSession(serverKey);
+    lines.push("| **Sessao** | ✅ Inicializada |");
+    if (initResult) {
+      if (initResult.serverInfo) {
+        lines.push("| **Server Info** | " + (initResult.serverInfo.name || "?") + " v" + (initResult.serverInfo.version || "?") + " |");
+      }
+      if (initResult.capabilities) {
+        lines.push("| **Capabilities** | " + Object.keys(initResult.capabilities).join(", ") + " |");
+      }
+    }
+  } catch (err) {
+    lines.push("| **Sessao** | ❌ Erro: " + err.message + " |");
+    addSystemMsg(lines.join("\n"));
+    return;
+  }
+
+  // List tools
+  try {
+    var tools = await listDirectMcpTools(serverKey);
+    lines.push("\n**Tools (" + tools.length + "):**\n");
+    for (var t = 0; t < tools.length; t++) {
+      var tool = tools[t];
+      var params = tool.inputSchema && tool.inputSchema.properties ? Object.keys(tool.inputSchema.properties) : [];
+      var required = tool.inputSchema && tool.inputSchema.required ? tool.inputSchema.required : [];
+      lines.push("**" + (t + 1) + ". `" + tool.name + "`**");
+      if (tool.description) lines.push("   " + tool.description.substring(0, 200));
+      if (params.length > 0) {
+        lines.push("   Params: " + params.map(function(p) {
+          return "`" + p + "`" + (required.indexOf(p) >= 0 ? " *" : "");
+        }).join(", "));
+      }
+      lines.push("");
+    }
+    lines.push("_* = obrigatorio_");
+  } catch (err) {
+    lines.push("\n**Erro ao listar tools:** " + err.message);
+  }
+
+  addSystemMsg(lines.join("\n"));
+}
+
 // --- MCP Agent via WebSocket ---
 
 const MCP_AGENTS = {
   "d9881f0c-da13-48a6-98e9-377b4a71ed2a": {
     name: "GitHub Agent",
     icon: "\u{1F4BB}",
+    theme: "github",
     modelparams: (pat) => ({
       "tool_39360dd506e14": {
         enable_tool_usage: "true",
@@ -4392,6 +6830,7 @@ const MCP_AGENTS = {
   "3b988423-8cae-4e21-aea2-7ebacb6ce09c": {
     name: "ServiceNow Agent",
     icon: "\u{1F3AB}",
+    theme: "servicenow",
     requiresConfig: false,
     skipModelparams: true,
     modelparams: () => null
@@ -4399,6 +6838,7 @@ const MCP_AGENTS = {
   "c2e646f1-c904-4fdf-9515-e454ff5daf9e": {
     name: "Datadog Agent",
     icon: "\u{1F4CA}",
+    theme: "datadog",
     requiresConfig: true,
     configHint: "Preencha Datadog API Key e Application Key nas configuracoes",
     modelparams: () => ({
@@ -4416,6 +6856,7 @@ const MCP_AGENTS = {
   "689f22d1-0617-44cf-9845-57e2af81fb31": {
     name: "Azure DevOps Agent",
     icon: "\u{1F504}",
+    theme: "ado",
     requiresConfig: true,
     configHint: "Preencha Org Name e PAT do Azure DevOps nas configuracoes",
     modelparams: () => ({
@@ -4429,6 +6870,7 @@ const MCP_AGENTS = {
   "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e": {
     name: "M365 Agent",
     icon: "\u{1F4E7}",
+    theme: "m365",
     requiresConfig: true,
     configHint: "Clique em M365 na barra de acoes para autenticar",
     modelparams: () => ({
@@ -4468,6 +6910,155 @@ function renderMcpAgentsList() {
     chip.textContent = (agent.icon || "") + " " + agent.name;
     container.appendChild(chip);
   }
+  for (const [key, srv] of Object.entries(MCP_DIRECT_SERVERS)) {
+    const chip = document.createElement("div");
+    chip.className = "mcp-agent-chip";
+    chip.style.borderColor = "rgba(231,76,60,0.4)";
+    chip.style.color = "#e74c3c";
+    chip.title = srv.serverUrl + " (MCP direto)";
+    chip.textContent = (srv.icon || "") + " " + srv.name;
+    container.appendChild(chip);
+  }
+}
+
+// --- IA Consciente dos MCPs: System Context ---
+
+function resolveMcpRecommendId(rawId) {
+  if (!rawId) return null;
+  // Ja e um UUID valido de MCP_AGENTS
+  if (MCP_AGENTS[rawId]) return rawId;
+  // Ja e um cross-action ID ou dw-criar-grafico
+  if (rawId === "dw-criar-grafico") return rawId;
+  if (rawId.indexOf("cross-") === 0) {
+    var cross = MULTI_AGENT_ACTIONS.find(function(a) { return a.id === rawId; });
+    if (cross) return rawId;
+  }
+  // Normaliza: lowercase, remove espacos/underscores/hifens, strip "agent"
+  var norm = rawId.toLowerCase().replace(/[\s_\-]+/g, "").replace(/agent$/, "");
+  var slugMap = {
+    "github": "d9881f0c-da13-48a6-98e9-377b4a71ed2a",
+    "servicenow": "3b988423-8cae-4e21-aea2-7ebacb6ce09c",
+    "snow": "3b988423-8cae-4e21-aea2-7ebacb6ce09c",
+    "datadog": "c2e646f1-c904-4fdf-9515-e454ff5daf9e",
+    "ado": "689f22d1-0617-44cf-9845-57e2af81fb31",
+    "azuredevops": "689f22d1-0617-44cf-9845-57e2af81fb31",
+    "azure": "689f22d1-0617-44cf-9845-57e2af81fb31",
+    "devops": "689f22d1-0617-44cf-9845-57e2af81fb31",
+    "m365": "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    "microsoft365": "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    "microsoft": "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    "outlook": "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    "teams": "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    "sharepoint": "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e",
+    "datawrapper": "dw-criar-grafico",
+    "dw": "dw-criar-grafico",
+    "dwcriargrafico": "dw-criar-grafico",
+    "grafico": "dw-criar-grafico"
+  };
+  return slugMap[norm] || null;
+}
+
+function buildMcpSystemContext() {
+  var agentInfo = {
+    "GitHub Agent":     { slug: "github",     keywords: "PRs, commits, code reviews, repos, branches, pull requests, merge" },
+    "ServiceNow Agent": { slug: "servicenow", keywords: "incidentes, tickets, SLA, CMDB, escalacoes, P1, P2, knowledge base" },
+    "Datadog Agent":    { slug: "datadog",    keywords: "metricas, logs, APM, alertas, monitoramento, latencia, uptime" },
+    "Azure DevOps Agent": { slug: "ado",      keywords: "bugs, work items, sprints, boards, backlog, velocity, tasks, user stories, features" },
+    "M365 Agent":       { slug: "m365",       keywords: "Teams, SharePoint, Outlook, emails, canais, mensagens, reunioes" }
+  };
+
+  var lines = [];
+  lines.push("## Status dos Agentes MCP (tempo real)");
+  lines.push("");
+  lines.push("| Agente | ID | Status | Quando usar |");
+  lines.push("|--------|----|--------|-------------|");
+
+  for (var wfId in MCP_AGENTS) {
+    var agent = MCP_AGENTS[wfId];
+    var active = !agent.requiresConfig;
+    var statusIcon = active ? "\u2705" : "\u26A0\uFE0F";
+    var info = agentInfo[agent.name] || { slug: wfId, keywords: agent.name };
+    lines.push("| " + agent.name + " | `" + info.slug + "` | " + statusIcon + " | " + info.keywords + " |");
+  }
+  lines.push("| DataWrapper | `dw-criar-grafico` | \u2705 | graficos, charts, visualizacoes, dashboards visuais |");
+
+  lines.push("");
+  lines.push("### Cross-Platform:");
+  var crossActions = MULTI_AGENT_ACTIONS.filter(function(a) { return a.category === "cross"; });
+  for (var i = 0; i < crossActions.length; i++) {
+    var ca = crossActions[i];
+    lines.push("- `" + ca.id + "` — " + ca.title);
+  }
+
+  lines.push("");
+  lines.push("IMPORTANTE: bugs, work items, sprints, boards = ADO (nao GitHub). PRs, commits, codigo = GitHub (nao ADO).");
+  lines.push("Use [RECOMENDAR_MCP:id] na primeira linha. Faca 1-2 perguntas curtas de escopo antes. Seja breve (2-4 linhas max).");
+
+  return lines.join("\n");
+}
+
+function buildCdpToolContext() {
+  var lines = [];
+  lines.push("## Ferramentas CDP (Chrome DevTools Protocol)");
+  lines.push("Voce pode solicitar capturas de dados reais da pagina usando a tag [CDP:id1,id2]. A extensao executa automaticamente e reenvia sua pergunta com os dados.");
+  lines.push("");
+  lines.push("| ID | Captura | Quando usar |");
+  lines.push("|---|---|---|");
+  lines.push("| perf | Metricas de performance (FCP, DOM, heap, timing) | Pagina lenta, tempo de carregamento, performance, otimizacao |");
+  lines.push("| memory | Heap usage, DOM nodes, event listeners | Memory leak, consumo de memoria, objetos retidos |");
+  lines.push("| dom | Arvore DOM + acessibilidade (roles, labels) | Estrutura da pagina, acessibilidade, a11y, elementos ocultos |");
+  lines.push("| storage | Cookies, localStorage, sessionStorage | Sessao, autenticacao, cookies, dados locais |");
+  lines.push("| coverage | JS/CSS nao-utilizado por arquivo | Codigo morto, otimizacao de bundle, CSS nao-usado |");
+  lines.push("| bodies | Response bodies das APIs (JSON, HTML, texto) | Conteudo das respostas, debug de API, payload |");
+  lines.push("| all | Executa todos os 6 acima | Analise completa, diagnostico geral |");
+  lines.push("");
+  lines.push("**Formato**: [CDP:perf,memory] ou [CDP:all]. Coloque no FINAL da sua resposta.");
+  lines.push("**Regras**:");
+  lines.push("- Use APENAS quando a pergunta requer dados reais da pagina que voce nao tem");
+  lines.push("- Diga brevemente ao usuario o que vai capturar antes da tag (ex: 'Vou analisar performance e memoria.')");
+  lines.push("- Escolha SOMENTE as capturas necessarias (nao use 'all' se so precisa de perf)");
+  lines.push("- Se os dados ja estao disponiveis, responda direto sem nova captura");
+  lines.push("");
+  var status = [];
+  if (cdpPerformance) status.push("perf: JA CAPTURADO");
+  if (cdpMemory) status.push("memory: JA CAPTURADO");
+  if (cdpDom) status.push("dom: JA CAPTURADO");
+  if (cdpStorage) status.push("storage: JA CAPTURADO");
+  if (cdpCoverage) status.push("coverage: JA CAPTURADO");
+  if (cdpResponseBodies) status.push("bodies: JA CAPTURADO");
+  if (status.length > 0) {
+    lines.push("**Dados ja disponiveis** (nao re-capture): " + status.join(", "));
+  } else {
+    lines.push("**Nenhum dado CDP capturado ainda.** Use [CDP:...] se necessario.");
+  }
+  return lines.join("\n");
+}
+
+function buildGuideContext(userText) {
+  var lower = (userText || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  var keywords = ["como", "o que", "ajuda", "guia", "funciona", "extensao", "recurso", "feature", "como usar", "tutorial", "manual", "skill", "acao", "comando", "/probe", "/test", "mcp", "agent", "agente", "o que voce", "o que e isso", "o que faz"];
+  var isHelpQuestion = keywords.some(function(kw) { return lower.indexOf(kw) !== -1; });
+  if (!isHelpQuestion) return null;
+
+  var guide = [];
+  guide.push("## Guia da Extensao IA Browser");
+  guide.push("IMPORTANTE: Se o usuario esta perguntando sobre esta extensao, sobre voce, ou sobre como usar recursos, USE as informacoes abaixo para responder. Voce E o assistente IA desta extensao chamada 'IA Browser'.");
+  guide.push("");
+  guide.push("Esta extensao e um assistente IA integrado ao navegador Chrome desenvolvido internamente na Thomson Reuters. Capacidades:");
+  guide.push("- **Chat com IA**: Converse com Claude 4.6 Sonnet via Open Arena (a chain principal onde voce esta agora)");
+  guide.push("- **Captura de pagina**: Botao que captura o conteudo HTML/texto da pagina atual e injeta como contexto na conversa");
+  guide.push("- **Console e Rede**: Capture logs do console do DevTools e requisicoes de rede para analise/debug");
+  guide.push("- **Anexar arquivos**: Arraste ou selecione arquivos (codigo, imagens, PDFs) para analise pela IA");
+  guide.push("- **MCP Agents**: Agentes especializados conectados a sistemas reais — GitHub, ServiceNow, Azure DevOps, M365, Datadog. Selecione na barra de chips acima do input");
+  guide.push("- **DataWrapper**: Crie graficos profissionais com dados reais dos agentes (acesse via Skills)");
+  guide.push("- **Skills (botao raio)**: Acoes rapidas pre-configuradas — relatorios, health checks, dashboards, Tech-CM support");
+  guide.push("- **Cross-Platform**: Acoes que combinam multiplos agentes automaticamente (ex: relatorio ADO + Teams, health check ServiceNow + ADO)");
+  guide.push("");
+  guide.push("**Como trocar de MCP**: Clique no chip do agente desejado na barra acima do input. O chip fica destacado. Clique 'Open Arena' para voltar ao chat principal.");
+  guide.push("**Comandos especiais**: /probe (explorar APIs da pagina), /test-fetch (testar fetch de dados MCP), /test-dw (testar pipeline DataWrapper), /test-full (pipeline completo ADO→grafico), /deep-scan (captura CDP completa: Perf+Storage+DOM+Coverage+Memory+Bodies)");
+  guide.push("**Credenciais**: GitHub (PAT), ADO (org+PAT), M365 (login Microsoft), ServiceNow (auto), Datadog (API+App keys)");
+
+  return guide.join("\n");
 }
 
 function renderMcpSelector() {
@@ -4492,12 +7083,25 @@ function renderMcpSelector() {
   for (const [wfId, agent] of Object.entries(MCP_AGENTS)) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "mcp-sel-btn" + (pendingTargetWorkflow === wfId ? " active" : "");
+    btn.className = "mcp-sel-btn" + (agent.theme ? " mcp-sel-" + agent.theme : "") + (pendingTargetWorkflow === wfId ? " active" : "");
     btn.dataset.wfid = wfId;
     btn.textContent = (agent.icon || "") + " " + agent.name.replace(" Agent", "");
     btn.title = agent.name + (agent.requiresConfig ? " (requer config no AI Platform)" : "");
     if (agent.requiresConfig) btn.classList.add("mcp-sel-needs-config");
     btn.addEventListener("click", () => toggleMcpAgent(wfId));
+    container.appendChild(btn);
+  }
+
+  for (const [key, srv] of Object.entries(MCP_DIRECT_SERVERS)) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mcp-sel-btn mcp-sel-" + (srv.theme || key);
+    btn.textContent = (srv.icon || "") + " " + srv.name;
+    btn.title = srv.name + " (MCP direto)";
+    btn.addEventListener("click", () => {
+      addSystemMsg("Use as acoes de Data Viz no painel de skills (\u26A1) ou no onboarding para interagir com o " + srv.name + ".");
+      inputField.focus();
+    });
     container.appendChild(btn);
   }
 }
@@ -4546,7 +7150,7 @@ function clearMcpSelection() {
   }
 }
 
-function sendViaMcpAgent(query, convId, aiMsgEl, workflowId, imageUploadResults) {
+function sendViaMcpAgent(query, convId, aiMsgEl, workflowId, imageUploadResults, timeoutMs) {
   const wfId = workflowId || currentWorkflowId;
   const agentConfig = MCP_AGENTS[wfId];
   if (!agentConfig) return Promise.reject(new Error("Agent MCP nao configurado: " + wfId));
@@ -4559,6 +7163,7 @@ function sendViaMcpAgent(query, convId, aiMsgEl, workflowId, imageUploadResults)
     let ws;
     try {
       ws = new WebSocket(wsUrl);
+      _activeWs = ws;
     } catch (e) {
       reject(new Error("Falha ao conectar WebSocket: " + e.message));
       return;
@@ -4569,6 +7174,7 @@ function sendViaMcpAgent(query, convId, aiMsgEl, workflowId, imageUploadResults)
     let resolved = false;
     let toolCalls = [];
 
+    var effectiveTimeout = timeoutMs || 120000;
     const timeout = setTimeout(() => {
       if (!resolved) {
         resolved = true;
@@ -4576,11 +7182,11 @@ function sendViaMcpAgent(query, convId, aiMsgEl, workflowId, imageUploadResults)
         if (fullAnswer) {
           resolve({ answer: fullAnswer, conversationId: newConvId, toolCalls: toolCalls });
         } else {
-          reject(new Error("WebSocket timeout (120s) — nenhuma resposta recebida"));
+          reject(new Error("WebSocket timeout (" + Math.round(effectiveTimeout / 1000) + "s) — nenhuma resposta recebida"));
         }
         try { ws.close(); } catch (_) {}
       }
-    }, 120000);
+    }, effectiveTimeout);
 
     function done(result) {
       if (resolved) return;
@@ -4756,6 +7362,301 @@ function sendViaMcpAgent(query, convId, aiMsgEl, workflowId, imageUploadResults)
       }
     };
   });
+}
+
+// --- Multi-Agent Orchestrator (cross-platform: ADO + M365) ---
+
+async function executeMultiAgentAction(actionId, userInput) {
+  var action = MULTI_AGENT_ACTIONS.find(function(a) { return a.id === actionId; });
+  if (!action) return;
+  if (isProcessing) return;
+
+  isProcessing = true;
+  inputField.disabled = true;
+  btnSend.disabled = true;
+
+  ensureActiveConversation();
+  removeOnboardingIfNeeded();
+  addUserMsg(action.title + (userInput ? ": " + userInput : ""));
+
+  // --- Pre-flight: validar todos os tokens necessarios ---
+  var needsMsal = action.steps.some(function(s) {
+    return s.agent === "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e";
+  });
+  var needsAdo = action.steps.some(function(s) {
+    return s.agent === "689f22d1-0617-44cf-9845-57e2af81fb31";
+  });
+
+  if (!token || isTokenExpired()) {
+    addSystemMsg("Token Open Arena expirado. Faca login primeiro.");
+    isProcessing = false; inputField.disabled = false; resetSendBtn();
+    return;
+  }
+  if (needsAdo && (!adoOrgName || !adoPat)) {
+    addSystemMsg("Azure DevOps nao configurado. Preencha Org e PAT nas configuracoes ou clique ADO.");
+    isProcessing = false; inputField.disabled = false; resetSendBtn();
+    return;
+  }
+  if (needsMsal) {
+    try {
+      await ensureMsalToken();
+    } catch (e) {
+      addSystemMsg("Nao foi possivel obter token M365. Operacao cancelada.");
+      isProcessing = false; inputField.disabled = false; resetSendBtn();
+      return;
+    }
+  }
+
+  // --- Executar steps sequencialmente ---
+  var aiMsgEl = addAiMsgStart("Cross-Platform");
+  var progressMd = "";
+  var stepResults = [];
+  var totalSteps = action.steps.length;
+
+  for (var i = 0; i < totalSteps; i++) {
+    var step = action.steps[i];
+    var stepNum = i + 1;
+
+    // Progresso visual
+    progressMd += "\n### Passo " + stepNum + "/" + totalSteps + ": " + step.label + "\n";
+    setAiMsgContent(aiMsgEl, progressMd + "\n_Processando..._", step.agent);
+
+    // Mid-orchestration MSAL check (entre passos, token pode ter expirado)
+    if (step.agent === "65a0eef0-b2b9-4714-b46a-9bfd2ac6845e") {
+      if (!msalToken || isMsalTokenExpired()) {
+        progressMd += "\n> Token M365 expirado. Aguardando re-autenticacao...\n";
+        setAiMsgContent(aiMsgEl, progressMd, step.agent);
+        try {
+          await ensureMsalToken();
+          progressMd += "> Token renovado com sucesso!\n";
+        } catch (e) {
+          progressMd += "\n**ERRO:** Timeout aguardando token M365. Passos restantes cancelados.\n";
+          setAiMsgContent(aiMsgEl, progressMd, step.agent);
+          break;
+        }
+      }
+    }
+
+    // Montar query com substituicao de templates
+    var query = step.prompt;
+    if (query.indexOf("{previousResults}") !== -1) {
+      var combined = stepResults.map(function(r, idx) {
+        return "### Dados do Passo " + (idx + 1) + ":\n" + r;
+      }).join("\n\n---\n\n");
+      // Truncar se muito grande (>8000 chars) para caber no contexto
+      if (combined.length > 8000) {
+        combined = combined.substring(0, 8000) + "\n\n_(dados truncados — total: " + combined.length + " chars)_";
+      }
+      query = query.replace("{previousResults}", combined);
+    }
+    if (query.indexOf("{adoProject}") !== -1 && adoProject) {
+      query = query.replace("{adoProject}", adoProject);
+    }
+    if (query.indexOf("{emailTo}") !== -1 && userInput) {
+      query = query.replace("{emailTo}", userInput);
+    }
+    if (query.indexOf("{clientName}") !== -1 && userInput) {
+      query = query.replace(/{clientName}/g, userInput);
+    }
+    if (query.indexOf("{userInput}") !== -1 && userInput) {
+      query = query.replace(/{userInput}/g, userInput);
+    }
+
+    // Executar step (agent via WebSocket OU directMcp)
+    if (step.directMcp) {
+      // --- Direct MCP call (ex: DataWrapper) ---
+      try {
+        var serverKey = step.directMcp;
+        var server = MCP_DIRECT_SERVERS[serverKey];
+        if (!server) throw new Error("Servidor MCP direto nao encontrado: " + serverKey);
+
+        // Parsear chart specs do resultado anterior
+        var prevResult = stepResults.length > 0 ? stepResults[stepResults.length - 1] : "";
+        console.log("[DataWrapper] prevResult tipo=" + typeof prevResult + " len=" + (prevResult || "").length);
+        console.log("[DataWrapper] prevResult preview:", (prevResult || "").substring(0, 500));
+        var jsonMatch = prevResult.match(/```json\s*([\s\S]*?)```/) || prevResult.match(/\[\s*\{[\s\S]*?\}\s*\]/);
+        var chartSpecs = [];
+        try {
+          var jsonStr = jsonMatch ? (jsonMatch[1] || jsonMatch[0]) : prevResult;
+          chartSpecs = JSON.parse(jsonStr.trim());
+          if (!Array.isArray(chartSpecs)) chartSpecs = [chartSpecs];
+        } catch (parseErr) {
+          progressMd += "\n**ERRO:** Nao foi possivel parsear especificacoes de graficos.\n";
+          progressMd += "> Resposta da IA (primeiros 300 chars):\n> " + (prevResult || "").substring(0, 300) + "\n";
+          progressMd += "> Erro: " + parseErr.message + "\n";
+          setAiMsgContent(aiMsgEl, progressMd);
+          stepResults.push("(erro: JSON de charts invalido — " + parseErr.message + ")");
+          continue;
+        }
+
+        progressMd += "\n> Criando " + chartSpecs.length + " grafico(s)...\n";
+        setAiMsgContent(aiMsgEl, progressMd);
+
+        var chartResults = [];
+        for (var c = 0; c < chartSpecs.length; c++) {
+          var spec = chartSpecs[c];
+          var chartTitle = spec.title || "Grafico " + (c + 1);
+          try {
+            progressMd += "\n> " + (c + 1) + "/" + chartSpecs.length + ": **" + chartTitle + "** — criando...\n";
+            setAiMsgContent(aiMsgEl, progressMd);
+
+            var chartTypeMap = { "d3-bars": "bar", "d3-lines": "line", "d3-pies": "donut", "column-chart": "column" };
+            var dwType = chartTypeMap[spec.type] || spec.type || "bar";
+
+            var dwData = spec.data || [];
+            if (Array.isArray(dwData) && dwData.length > 0 && Array.isArray(dwData[0])) {
+              var hdrs = dwData[0];
+              var records = [];
+              for (var r = 1; r < dwData.length; r++) {
+                var rec = {};
+                for (var h = 0; h < hdrs.length; h++) rec[hdrs[h]] = dwData[r][h];
+                records.push(rec);
+              }
+              dwData = records;
+            }
+
+            console.log("[DataWrapper] create_chart type=" + dwType + " data=", dwData);
+
+            var createResult = await callDirectMcpTool(serverKey, "create_chart", {
+              data: dwData,
+              chart_type: dwType,
+              chart_config: { title: chartTitle }
+            });
+            console.log("[DataWrapper] create_chart result:", createResult);
+
+            var chartId = null;
+            if (typeof createResult === "string") {
+              try { var parsed = JSON.parse(createResult); chartId = parsed.chart_id; } catch (_) {}
+              if (!chartId) {
+                var idMatch = createResult.match(/"chart_id"\s*:\s*"([^"]+)"/);
+                if (idMatch) chartId = idMatch[1];
+              }
+            } else if (createResult && createResult.chart_id) {
+              chartId = createResult.chart_id;
+            }
+
+            if (!chartId) {
+              chartResults.push("**" + chartTitle + ":** criado mas sem chart_id — " + JSON.stringify(createResult).substring(0, 200));
+              continue;
+            }
+
+            progressMd += "> " + chartTitle + " — publicando (id: " + chartId + ")...\n";
+            setAiMsgContent(aiMsgEl, progressMd);
+
+            await callDirectMcpTool(serverKey, "publish_chart", { chart_id: chartId });
+
+            progressMd += "> " + chartTitle + " — exportando PNG...\n";
+            setAiMsgContent(aiMsgEl, progressMd);
+
+            var pngResult = await callDirectMcpTool(serverKey, "export_chart_png", { chart_id: chartId, width: 600, zoom: 1 });
+            console.log("[DataWrapper] export_chart_png result type:", typeof pngResult, pngResult ? (pngResult.data ? "has data" : "no data field") : "null");
+
+            if (pngResult && pngResult.data) {
+              chartResults.push("![" + chartTitle + "](data:image/png;base64," + pngResult.data + ")");
+            } else if (typeof pngResult === "string" && pngResult.startsWith("http")) {
+              chartResults.push("![" + chartTitle + "](" + pngResult + ")");
+            } else {
+              chartResults.push("**" + chartTitle + ":** publicado (chart_id=" + chartId + ") — PNG nao retornado");
+            }
+            progressMd += "> " + chartTitle + " — concluido!\n";
+            setAiMsgContent(aiMsgEl, progressMd);
+          } catch (chartErr) {
+            console.error("[DataWrapper] Erro no chart " + chartTitle + ":", chartErr);
+            chartResults.push("**" + chartTitle + ":** erro — " + chartErr.message);
+          }
+        }
+
+        var chartMd = chartResults.join("\n\n");
+        stepResults.push(chartMd);
+        progressMd += chartMd + "\n";
+        setAiMsgContent(aiMsgEl, progressMd);
+      } catch (err) {
+        progressMd += "\n**ERRO DataWrapper:** " + (err.message || "Erro desconhecido") + "\n";
+        setAiMsgContent(aiMsgEl, progressMd);
+        stepResults.push("(erro DataWrapper: " + (err.message || "desconhecido") + ")");
+      }
+    } else if (!isMcpAgent(step.agent)) {
+      // --- Chain REST (DEFAULT_WORKFLOW_ID ou chain sem MCP wrapper) ---
+      try {
+        var restBody = {
+          workflow_id: step.agent,
+          query: query,
+          is_persistence_allowed: true
+        };
+        if (conversationId) restBody.conversation_id = conversationId;
+
+        var restResp = await new Promise(function(resolve) {
+          chrome.runtime.sendMessage({
+            type: "API_REQUEST",
+            url: OPEN_ARENA_API,
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + token,
+              "Content-Type": "application/json"
+            },
+            body: restBody
+          }, resolve);
+        });
+
+        var answer = "(sem resposta)";
+        if (restResp && restResp.data) {
+          var rData = typeof restResp.data === "string" ? JSON.parse(restResp.data) : restResp.data;
+          var rResult = rData.result || {};
+          if (rResult.answer && typeof rResult.answer === "object") {
+            var modelKey = Object.keys(rResult.answer)[0];
+            if (modelKey) answer = rResult.answer[modelKey];
+          } else {
+            answer = rResult.answer || rResult.response || rData.answer || rData.response || "(sem resposta)";
+          }
+          if (rData.conversation_id) conversationId = rData.conversation_id;
+          else if (rResult.conversation_id) conversationId = rResult.conversation_id;
+        } else if (restResp && restResp.error) {
+          throw new Error(restResp.error);
+        }
+        stepResults.push(answer);
+
+        var preview = answer.length > 600 ? answer.substring(0, 600) + "..." : answer;
+        progressMd += preview + "\n";
+        setAiMsgContent(aiMsgEl, progressMd);
+      } catch (err) {
+        progressMd += "\n**ERRO no passo " + stepNum + ":** " + (err.message || "Erro desconhecido") + "\n";
+        setAiMsgContent(aiMsgEl, progressMd);
+        stepResults.push("(erro: " + (err.message || "desconhecido") + ")");
+      }
+    } else {
+      // --- Agent via WebSocket (MCP Agents reais) ---
+      var convId = mcpConversationIds[step.agent] || null;
+      try {
+        var result = await sendViaMcpAgent(query, convId, null, step.agent, null, 240000);
+        var answer = result.answer || "(sem resposta do agente)";
+        if (result.conversationId) {
+          mcpConversationIds[step.agent] = result.conversationId;
+        }
+        stepResults.push(answer);
+
+        var preview = answer.length > 600 ? answer.substring(0, 600) + "..." : answer;
+        progressMd += preview + "\n";
+        setAiMsgContent(aiMsgEl, progressMd, step.agent);
+      } catch (err) {
+        progressMd += "\n**ERRO no passo " + stepNum + ":** " + (err.message || "Erro desconhecido") + "\n";
+        setAiMsgContent(aiMsgEl, progressMd, step.agent);
+        stepResults.push("(erro: " + (err.message || "desconhecido") + ")");
+      }
+    }
+  }
+
+  // Resultado final — mostra a ultima resposta completa
+  var lastAnswer = stepResults.length > 0 ? stepResults[stepResults.length - 1] : "";
+  var finalMd = "## Relatorio Cross-Platform Concluido\n\n";
+  finalMd += "**Passos executados:** " + stepResults.length + "/" + totalSteps + "\n\n---\n\n";
+  finalMd += lastAnswer;
+  var lastAgent = action.steps[Math.min(stepResults.length, totalSteps) - 1];
+  setAiMsgContent(aiMsgEl, finalMd, lastAgent ? lastAgent.agent : null);
+
+  isProcessing = false;
+  inputField.disabled = false;
+  resetSendBtn();
+  inputField.focus();
 }
 
 // --- OCR via Tesseract.js (extracao de texto de imagens) ---
@@ -5080,17 +7981,130 @@ function setAiMsgContent(el, text, workflowId) {
   label.className = "label" + (mcpAgent ? " mcp-label" : "");
   label.textContent = mcpAgent ? mcpAgent.name : "Open Arena";
   el.appendChild(label);
+
+  // Detecta recomendacao de MCP na resposta da IA
+  var cleanText = text;
+  var mcpRecMatch = text.match(/\[RECOMENDAR_MCP:([^\]]+)\]/);
+  if (mcpRecMatch) {
+    cleanText = cleanText.replace(/\[RECOMENDAR_MCP:[^\]]+\]/g, "").trim();
+  }
+
+  // Detecta acao CDP na resposta da IA
+  var cdpActionMatch = cleanText.match(/\[CDP:([^\]]+)\]/i);
+  if (cdpActionMatch) {
+    cleanText = cleanText.replace(/\[CDP:[^\]]+\]/gi, "").trim();
+  }
+
   const content = document.createElement("div");
   content.className = "md-content";
-  content.innerHTML = renderMarkdown(text);
+  content.innerHTML = renderMarkdown(cleanText);
   el.appendChild(content);
+
+  // Se houve recomendacao MCP, resolve o ID e adiciona barra de acao
+  if (mcpRecMatch) {
+    var rawRecId = mcpRecMatch[1].trim();
+    var resolvedId = resolveMcpRecommendId(rawRecId);
+    if (resolvedId) {
+      appendMcpRecommendation(el, resolvedId, lastUserQueryText);
+    }
+  }
+
+  // Se houve acao CDP, executa automaticamente (sem botao de confirmacao)
+  if (cdpActionMatch && !cdpAutoCapturing) {
+    executeCdpFromAi(cdpActionMatch[1].trim(), el);
+  }
+
   // Barra de acoes (copiar)
   const actions = document.createElement("div");
   actions.className = "ai-msg-actions";
-  actions.innerHTML = '<button type="button" class="btn-copy-ai" title="Copiar resposta">&#128203; Copiar</button>';
+  actions.innerHTML = '<button type="button" class="btn-copy-ai" title="Copiar resposta">&#128203; Copiar</button><button type="button" class="btn-download-ai" title="Baixar como Markdown">&#128229; Baixar</button>';
   el.appendChild(actions);
   chatArea.scrollTop = chatArea.scrollHeight;
   saveChatHistory();
+}
+
+function getRecentConversationContext(maxChars) {
+  maxChars = maxChars || 2000;
+  var msgs = [];
+  var nodes = chatArea.querySelectorAll(".user-msg, .ai-msg");
+  // Pega as ultimas mensagens (de tras pra frente ate atingir maxChars)
+  var collected = [];
+  for (var i = nodes.length - 1; i >= 0; i--) {
+    var node = nodes[i];
+    var role = node.classList.contains("user-msg") ? "Usuario" : "IA";
+    var text = "";
+    if (role === "IA") {
+      var mdContent = node.querySelector(".md-content");
+      text = mdContent ? mdContent.textContent.trim() : node.textContent.trim();
+    } else {
+      text = node.textContent.trim();
+    }
+    if (!text) continue;
+    collected.unshift(role + ": " + text);
+    var total = collected.join("\n").length;
+    if (total > maxChars) break;
+  }
+  return collected.join("\n");
+}
+
+function appendMcpRecommendation(msgEl, recommendedId, originalQuery) {
+  var bar = document.createElement("div");
+  bar.className = "mcp-recommend-bar";
+
+  // Resolve nome e acao
+  var agentName = null;
+  var isCross = recommendedId.indexOf("cross-") === 0;
+  var isDw = recommendedId === "dw-criar-grafico";
+
+  if (isCross) {
+    var crossAction = MULTI_AGENT_ACTIONS.find(function(a) { return a.id === recommendedId; });
+    agentName = crossAction ? crossAction.title : recommendedId;
+  } else if (isDw) {
+    agentName = "DataWrapper — Criar Grafico";
+  } else {
+    var agent = MCP_AGENTS[recommendedId];
+    agentName = agent ? agent.name : recommendedId;
+  }
+
+  // Botao primario: usar o agente recomendado
+  var btnUse = document.createElement("button");
+  btnUse.type = "button";
+  btnUse.className = "mcp-recommend-btn mcp-recommend-btn-primary";
+  btnUse.textContent = "\uD83D\uDD04 Usar " + agentName;
+  btnUse.addEventListener("click", function() {
+    bar.remove();
+    if (isDw) {
+      showDataWrapperForm();
+    } else if (isCross) {
+      var crossContext = getRecentConversationContext(1500);
+      executeMultiAgentAction(recommendedId, crossContext || originalQuery);
+    } else {
+      pendingTargetWorkflow = recommendedId;
+      renderMcpSelector();
+      updateInputPlaceholder();
+      // Envia contexto enriquecido (conversa recente) para o agente
+      var convContext = getRecentConversationContext(2000);
+      var enrichedQuery = convContext
+        ? convContext + "\n\nCom base na conversa acima, execute a tarefa solicitada pelo usuario."
+        : originalQuery;
+      inputField.value = enrichedQuery;
+      sendMessage();
+    }
+  });
+  bar.appendChild(btnUse);
+
+  // Botao secundario: continuar no Open Arena
+  var btnStay = document.createElement("button");
+  btnStay.type = "button";
+  btnStay.className = "mcp-recommend-btn mcp-recommend-btn-secondary";
+  btnStay.textContent = "\u25B6 Continuar com Open Arena";
+  btnStay.addEventListener("click", function() {
+    bar.remove();
+  });
+  bar.appendChild(btnStay);
+
+  msgEl.appendChild(bar);
+  chatArea.scrollTop = chatArea.scrollHeight;
 }
 
 /** Parser Markdown leve — converte texto em HTML seguro */
@@ -5147,6 +8161,9 @@ function renderMarkdown(text) {
   html = html.replace(/(?<!\w)\*([^*\n]+)\*(?!\w)/g, '<em>$1</em>');
   html = html.replace(/(?<!\w)_([^_\n]+)_(?!\w)/g, '<em>$1</em>');
 
+  // Imagens ![alt](url)
+  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" class="chat-chart-img" loading="lazy">');
+
   // Links [text](url)
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 
@@ -5183,7 +8200,7 @@ function renderMarkdown(text) {
 // GUIA COMPLETO DA EXTENSAO — buildGuideHTML()
 // =====================================================================
 function buildGuideHTML() {
-  return '<h1>&#128214; Guia Completo — IA Browser Agent v1.1.0</h1>' +
+  return '<h1>&#128214; Guia Completo — IA Browser Agent v1.2.0</h1>' +
   '<p>Extensao Chrome (Manifest V3) para interacao com a plataforma <strong>Open Arena</strong> e <strong>MCP Agents</strong> da Thomson Reuters. ' +
   'Este guia documenta todas as funcionalidades, agentes, fluxos de autenticacao e configuracoes disponiveis.</p>' +
 
@@ -5197,8 +8214,12 @@ function buildGuideHTML() {
     '<a data-section="sec-features">5. Funcionalidades da Extensao</a>' +
     '<a data-section="sec-files">6. Anexo de Arquivos</a>' +
     '<a data-section="sec-devtools">7. Dev Tools — Painel de Desenvolvimento</a>' +
-    '<a data-section="sec-commands">8. Comandos Especiais</a>' +
-    '<a data-section="sec-troubleshoot">9. Solucao de Problemas</a>' +
+    '<a data-section="sec-quickactions">8. Quick Actions & Menu de Skills</a>' +
+    '<a data-section="sec-custom">9. Custom Support (Tech-CM)</a>' +
+    '<a data-section="sec-crossplatform">10. Cross-Platform (Multi-Agent)</a>' +
+    '<a data-section="sec-dataviz">11. Data Viz — DataWrapper (Graficos)</a>' +
+    '<a data-section="sec-commands">12. Comandos Especiais</a>' +
+    '<a data-section="sec-troubleshoot">13. Solucao de Problemas</a>' +
   '</div>' +
 
   // ==== SECTION 1: VISAO GERAL ====
@@ -5596,7 +8617,7 @@ function buildGuideHTML() {
     '</ul>' +
 
     '<h3>5.6 Exportar Conversa</h3>' +
-    '<p>O botao <strong>&#128190;</strong> (disquete) no header exporta a conversa atual como arquivo Markdown (<code>.md</code>).</p>' +
+    '<p>O botao <strong>&#128190;</strong> (disquete) no header exporta a conversa <strong>inteira</strong> como arquivo Markdown (<code>.md</code>).</p>' +
     '<ul>' +
       '<li>Converte respostas HTML da IA de volta para Markdown</li>' +
       '<li>Inclui metadados: data, chain ID, URL da pagina capturada</li>' +
@@ -5604,7 +8625,16 @@ function buildGuideHTML() {
       '<li>Suporta: headings, code blocks, tabelas, listas, blockquotes, links</li>' +
     '</ul>' +
 
-    '<h3>5.7 Historico de Conversas</h3>' +
+    '<h3>5.7 Download Individual de Mensagem</h3>' +
+    '<p>Cada resposta da IA tem dois botoes na barra de acoes:</p>' +
+    '<ul>' +
+      '<li><strong>Copiar:</strong> Copia o conteudo da mensagem para o clipboard em formato Markdown</li>' +
+      '<li><strong>Baixar:</strong> Faz download da mensagem individual como arquivo <code>.md</code></li>' +
+    '</ul>' +
+    '<p>O arquivo gerado inclui o nome do agent no filename (ex: <code>cross-platform-2026-04-17-01-30.md</code>, <code>m365-agent-2026-04-17-01-30.md</code>).</p>' +
+    '<blockquote>Ideal para salvar relatorios gerados pelas acoes Custom Support ou Cross-Platform sem exportar toda a conversa.</blockquote>' +
+
+    '<h3>5.8 Historico de Conversas</h3>' +
     '<p>O botao <strong>&#128337;</strong> (relogio) no header abre o painel de historico.</p>' +
     '<ul>' +
       '<li>Ate 50 conversas salvas</li>' +
@@ -5613,7 +8643,7 @@ function buildGuideHTML() {
       '<li>Botao "Limpar todo historico" remove todas as conversas</li>' +
     '</ul>' +
 
-    '<h3>5.8 Nova Conversa</h3>' +
+    '<h3>5.9 Nova Conversa</h3>' +
     '<p>O botao <strong>+</strong> no header inicia uma conversa nova, salvando a atual no historico.</p>' +
 
   '</div></details>' +
@@ -5706,8 +8736,231 @@ function buildGuideHTML() {
 
   '</div></details>' +
 
-  // ==== SECTION 8: COMANDOS ====
-  '<details id="sec-commands"><summary>8. Comandos Especiais</summary><div class="guide-section-body">' +
+  // ==== SECTION 8: QUICK ACTIONS & MENU DE SKILLS ====
+  '<details id="sec-quickactions"><summary>8. Quick Actions &amp; Menu de Skills</summary><div class="guide-section-body">' +
+
+    '<h3>8.1 Tela de Onboarding (Quick Actions)</h3>' +
+    '<p>Ao iniciar uma nova conversa, a extensao exibe cards de acoes rapidas organizados por categoria:</p>' +
+    '<table>' +
+      '<tr><th>Categoria</th><th>Cor</th><th>Descricao</th></tr>' +
+      '<tr><td>Resumos</td><td>Padrao</td><td>Resumir paginas, documentos, extrair tarefas</td></tr>' +
+      '<tr><td>Brainstorming &amp; Redacao</td><td>Padrao</td><td>Emails, apresentacoes, revisao de texto</td></tr>' +
+      '<tr><td>Analise de Dados</td><td>Padrao</td><td>Dados, relatorios, comparacoes</td></tr>' +
+      '<tr><td>Dev Tools</td><td>Padrao</td><td>Buscar workflows, explorar APIs, debug</td></tr>' +
+      '<tr><td>GitHub</td><td><span style="color:#3fb950">Verde</span></td><td>Repos, issues, PRs, code search</td></tr>' +
+      '<tr><td>ServiceNow</td><td><span style="color:#00bcd4">Ciano</span></td><td>Incidentes, tickets, status</td></tr>' +
+      '<tr><td>Datadog</td><td><span style="color:#7c3aed">Violeta</span></td><td>Metricas, logs, alertas</td></tr>' +
+      '<tr><td>Custom Support</td><td><span style="color:#f59e0b">Dourado</span></td><td>Acoes especializadas para Tech-CM Custom</td></tr>' +
+      '<tr><td>Cross-Platform</td><td><span style="color:#a855f7">Roxo</span></td><td>Orquestracao multi-agente (ADO + M365 + SNOW)</td></tr>' +
+    '</table>' +
+    '<p>Os cards desaparecem apos a primeira mensagem. Para acessar as acoes depois, use o <strong>Menu de Skills</strong>.</p>' +
+
+    '<h3>8.2 Menu de Skills (Botao Relampago &#9889;)</h3>' +
+    '<p>O botao <strong>&#9889;</strong> (relampago) fica ao lado do botao de anexar arquivo, na area de input. Funciona a <strong>qualquer momento</strong> da conversa.</p>' +
+    '<ul>' +
+      '<li>Clique para abrir o painel flutuante com <strong>todas</strong> as categorias de acoes</li>' +
+      '<li>Clique numa acao para executa-la imediatamente</li>' +
+      '<li>O painel fecha automaticamente apos selecao ou clique fora</li>' +
+      '<li>Inclui: Resumos, Redacao, Analise, Dev Tools, MCP Skills, Custom Support, Cross-Platform</li>' +
+    '</ul>' +
+    '<blockquote>O Menu de Skills e a maneira de acessar todas as acoes rapidas sem precisar criar um chat novo.</blockquote>' +
+
+    '<h3>8.3 Acoes <code>directSend</code> vs <code>interativas</code></h3>' +
+    '<table>' +
+      '<tr><th>Tipo</th><th>Comportamento</th><th>Exemplo</th></tr>' +
+      '<tr><td><code>directSend: true</code></td><td>1 clique = executa imediatamente</td><td>Radar de Escalacoes, Relatorio Cross-Platform</td></tr>' +
+      '<tr><td><code>directSend: false</code></td><td>Preenche o input com placeholder para voce editar</td><td>Analise de Cliente (pede nome), Status Email (pede destinatario)</td></tr>' +
+    '</table>' +
+
+  '</div></details>' +
+
+  // ==== SECTION 9: CUSTOM SUPPORT ====
+  '<details id="sec-custom"><summary>9. Custom Support (Tech-CM)</summary><div class="guide-section-body">' +
+    '<p>Acoes especializadas para o time <strong>Tech-CM Custom</strong> que usam o <strong>M365 Agent</strong> para ler Teams e Outlook e gerar analises automaticas.</p>' +
+    '<p><strong>Pre-requisito:</strong> Login M365 ativo (token MSAL valido).</p>' +
+
+    '<h3>9.1 Radar de Escalacoes</h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>custom-radar-escalacoes</code></li>' +
+      '<li><strong>Tipo:</strong> directSend (1 clique)</li>' +
+      '<li><strong>O que faz:</strong> Le mensagens dos canais de suporte (Teams) dos ultimos 7 dias. Gera tabela: Cliente | Problema | Status | Responsavel | Dias aberto | Prioridade. Destaca alertas criticos (&gt;3 dias sem resposta).</li>' +
+    '</ul>' +
+
+    '<h3>9.2 Base de Conhecimento</h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>custom-base-conhecimento</code></li>' +
+      '<li><strong>Tipo:</strong> directSend (1 clique)</li>' +
+      '<li><strong>O que faz:</strong> Extrai problemas resolvidos do Teams. Para cada um gera: Cliente, Sintoma, Causa raiz, Solucao passo a passo, Quem resolveu, Tempo. Top 5 problemas mais frequentes.</li>' +
+    '</ul>' +
+
+    '<h3>9.3 Relatorio Semanal</h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>custom-relatorio-semanal</code></li>' +
+      '<li><strong>Tipo:</strong> directSend (1 clique)</li>' +
+      '<li><strong>O que faz:</strong> Le Teams + Outlook da ultima semana. Gera relatorio executivo: KPIs, top escalacoes criticas, clientes com maior volume, tendencias, riscos, acoes recomendadas.</li>' +
+    '</ul>' +
+
+    '<h3>9.4 Analise de Cliente</h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>custom-analise-cliente</code></li>' +
+      '<li><strong>Tipo:</strong> Interativo (pede nome do cliente)</li>' +
+      '<li><strong>O que faz:</strong> Recebe nome do cliente (ex: Volvo). Le mencoes nos ultimos 30 dias. Gera: historico, metricas, padroes, score de risco, recomendacoes.</li>' +
+    '</ul>' +
+
+    '<h3>9.5 Email de Status</h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>custom-email-status</code></li>' +
+      '<li><strong>Tipo:</strong> Interativo (pede destinatario e contexto)</li>' +
+      '<li><strong>O que faz:</strong> Le dados do Teams, redige email profissional de status, e envia via Outlook (<code>send_email</code>).</li>' +
+    '</ul>' +
+
+  '</div></details>' +
+
+  // ==== SECTION 10: CROSS-PLATFORM ====
+  '<details id="sec-crossplatform"><summary>10. Cross-Platform (Multi-Agent)</summary><div class="guide-section-body">' +
+    '<p>Acoes que <strong>orquestram multiplos agentes</strong> (Azure DevOps, Microsoft 365, ServiceNow) numa unica execucao. ' +
+    'Os dados sao coletados sequencialmente e consolidados num resultado unico.</p>' +
+
+    '<h3>Pre-requisitos</h3>' +
+    '<table>' +
+      '<tr><th>Token</th><th>Necessario</th><th>Validade</th></tr>' +
+      '<tr><td>Open Arena JWT</td><td>Sim (sempre)</td><td>Sessao</td></tr>' +
+      '<tr><td>ADO Org + PAT</td><td>Quando usa ADO</td><td>Longa duracao</td></tr>' +
+      '<tr><td>MSAL Token (M365)</td><td>Quando usa M365</td><td>~73 min (re-auth automatica se expirado)</td></tr>' +
+      '<tr><td>ServiceNow</td><td>Quando usa SNOW</td><td>Auth server-side (sem config necessaria)</td></tr>' +
+    '</table>' +
+
+    '<h3>Protecao de Token MSAL</h3>' +
+    '<p>Como o token MSAL expira em ~73 minutos, a orquestracao implementa protecao em 3 niveis:</p>' +
+    '<ol>' +
+      '<li><strong>Pre-flight:</strong> Antes de iniciar, valida TODOS os tokens. Se MSAL expirado, abre login automaticamente e aguarda.</li>' +
+      '<li><strong>Mid-orchestration:</strong> Antes de cada passo M365, re-verifica o token. Se expirou durante o passo ADO, pausa e re-autentica.</li>' +
+      '<li><strong>Timeout:</strong> Se o usuario nao autentica em 5 minutos, cancela graciosamente.</li>' +
+    '</ol>' +
+
+    '<h3>10.1 Relatorio Cross-Platform</h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>cross-relatorio</code></li>' +
+      '<li><strong>Tipo:</strong> directSend (1 clique)</li>' +
+      '<li><strong>Passos:</strong><ol>' +
+        '<li>Passo 1 (ADO): Lista work items dos ultimos 7 dias</li>' +
+        '<li>Passo 2 (M365): Le canais de suporte do Teams</li>' +
+        '<li>Passo 3 (M365): Consolida ADO + Teams num relatorio semanal com KPIs, cruzamento de dados, riscos e recomendacoes</li>' +
+      '</ol></li>' +
+    '</ul>' +
+
+    '<h3>10.2 Sync ADO-Teams</h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>cross-sync-check</code></li>' +
+      '<li><strong>Tipo:</strong> directSend (1 clique)</li>' +
+      '<li><strong>Passos:</strong><ol>' +
+        '<li>Passo 1 (ADO): Lista work items ativos</li>' +
+        '<li>Passo 2 (M365): Le discussoes dos canais de suporte</li>' +
+        '<li>Passo 3 (M365): Compara e identifica: itens no Teams sem ticket ADO, tickets ADO sem discussao, inconsistencias de status</li>' +
+      '</ol></li>' +
+    '</ul>' +
+
+    '<h3>10.3 Status Email Cross-Platform</h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>cross-email-status</code></li>' +
+      '<li><strong>Tipo:</strong> Interativo (pede email do destinatario)</li>' +
+      '<li><strong>Passos:</strong><ol>' +
+        '<li>Passo 1 (ADO): Coleta work items da semana</li>' +
+        '<li>Passo 2 (M365): Le Teams, consolida com dados ADO, redige e envia email via Outlook</li>' +
+      '</ol></li>' +
+    '</ul>' +
+
+    '<h3>10.4 Client Health Check <span class="guide-badge" style="background:#9333ea">SNOW+ADO+M365</span></h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>cross-client-health</code></li>' +
+      '<li><strong>Tipo:</strong> Interativo (pede nome do cliente)</li>' +
+      '<li><strong>Passos:</strong><ol>' +
+        '<li>Passo 1 (ServiceNow): Busca tickets e incidentes do cliente por nome</li>' +
+        '<li>Passo 2 (ADO): Busca work items relacionados ao cliente</li>' +
+        '<li>Passo 3 (M365): Consolida SNOW + ADO, gera relatorio de saude com score 1-10, riscos e acoes</li>' +
+      '</ol></li>' +
+      '<li><strong>Valor:</strong> Visao 360° do cliente em 30 segundos — tickets, bugs, SLAs, tudo num relatorio so</li>' +
+    '</ul>' +
+
+    '<h3>10.5 Escalation Gap Detector <span class="guide-badge" style="background:#9333ea">SNOW+ADO</span></h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>cross-escalation-gap</code></li>' +
+      '<li><strong>Tipo:</strong> directSend (1 clique)</li>' +
+      '<li><strong>Passos:</strong><ol>' +
+        '<li>Passo 1 (ServiceNow): Lista escalacoes P1/P2 dos ultimos 7 dias</li>' +
+        '<li>Passo 2 (ADO): Lista work items ativos (Active/New)</li>' +
+        '<li>Passo 3 (ADO): Cruza dados — identifica escalacoes sem work item ADO, score de cobertura, matriz de risco</li>' +
+      '</ol></li>' +
+      '<li><strong>Valor:</strong> Garante que nenhuma escalacao critica fique sem cobertura de desenvolvimento</li>' +
+    '</ul>' +
+
+    '<h3>10.6 KB Gap Finder <span class="guide-badge" style="background:#9333ea">SNOW+M365</span></h3>' +
+    '<ul>' +
+      '<li><strong>ID:</strong> <code>cross-kb-gap</code></li>' +
+      '<li><strong>Tipo:</strong> directSend (1 clique)</li>' +
+      '<li><strong>Passos:</strong><ol>' +
+        '<li>Passo 1 (ServiceNow): Analisa categorias de incidentes dos ultimos 30 dias (top 15)</li>' +
+        '<li>Passo 2 (M365): Busca artigos de knowledge base no SharePoint</li>' +
+        '<li>Passo 3 (M365): Cruza categorias com KB — identifica temas sem documentacao, ROI estimado, plano priorizado</li>' +
+      '</ol></li>' +
+      '<li><strong>Valor:</strong> Reduz tickets futuros atacando a causa raiz (falta de documentacao)</li>' +
+    '</ul>' +
+
+    '<h3>Progresso Visual</h3>' +
+    '<p>Durante a execucao, o chat mostra progresso em tempo real:</p>' +
+    '<ul>' +
+      '<li>"Passo 1/3: Lendo Azure DevOps..." com preview parcial do resultado</li>' +
+      '<li>"Passo 2/3: Lendo Microsoft Teams..." com preview parcial</li>' +
+      '<li>"Passo 3/3: Gerando relatorio consolidado..." com resultado final completo</li>' +
+    '</ul>' +
+    '<blockquote>Use o botao <strong>Baixar</strong> na resposta final para salvar o relatorio como arquivo <code>.md</code>.</blockquote>' +
+
+  '</div></details>' +
+
+  // ==== SECTION 11: DATA VIZ ====
+  '<details id="sec-dataviz"><summary>11. Data Viz — DataWrapper (Graficos)</summary><div class="guide-section-body">' +
+    '<h3>O que e</h3>' +
+    '<p>O <strong>DataWrapper</strong> e um MCP server de visualizacao de dados hospedado na infra TR (AI Platform). ' +
+    'Permite criar, publicar e exportar graficos programaticamente, sem precisar de um workflow wrapper no Open Arena.</p>' +
+
+    '<h3>Conexao Direta (MCP)</h3>' +
+    '<table>' +
+      '<tr><th>Campo</th><th>Valor</th></tr>' +
+      '<tr><td>Servidor</td><td><code>aideployment-prod.plexus.gcs.int.thomsonreuters.com/208585/datawrapper-mcp/mcp</code></td></tr>' +
+      '<tr><td>Protocolo</td><td>Streamable HTTP (JSON-RPC 2.0)</td></tr>' +
+      '<tr><td>Auth</td><td>Token pre-configurado no servidor TR (sem credenciais adicionais)</td></tr>' +
+      '<tr><td>Health Check</td><td><code>/probe-direct datawrapper</code></td></tr>' +
+    '</table>' +
+
+    '<h3>Acoes Disponiveis</h3>' +
+    '<ul>' +
+      '<li><strong>Criar Grafico</strong> — Descreva os dados e o tipo de grafico. A IA extrai os dados e o DataWrapper gera o grafico automaticamente.</li>' +
+      '<li><strong>Dashboard Visual</strong> — Coleta metricas do ServiceNow e ADO, depois gera graficos comparativos automaticamente (4 passos).</li>' +
+    '</ul>' +
+
+    '<h3>Tipos de Graficos</h3>' +
+    '<table>' +
+      '<tr><th>Tipo</th><th>Uso Ideal</th></tr>' +
+      '<tr><td><code>d3-bars</code></td><td>Comparacao de categorias (ex: tickets por prioridade)</td></tr>' +
+      '<tr><td><code>d3-lines</code></td><td>Tendencias ao longo do tempo</td></tr>' +
+      '<tr><td><code>d3-pies</code></td><td>Distribuicao proporcional</td></tr>' +
+      '<tr><td><code>column-chart</code></td><td>Barras verticais comparativas</td></tr>' +
+    '</table>' +
+
+    '<h3>Tools MCP Disponiveis</h3>' +
+    '<ul>' +
+      '<li><code>create_chart</code> — Cria um grafico com titulo, tipo e dados CSV</li>' +
+      '<li><code>publish_chart</code> — Publica o grafico para gerar URL acessivel</li>' +
+      '<li><code>export_chart_png</code> — Exporta como imagem PNG</li>' +
+      '<li><code>list_chart_types</code> — Lista todos os tipos suportados</li>' +
+      '<li><code>get_chart</code> / <code>update_chart</code> / <code>delete_chart</code> — CRUD completo</li>' +
+    '</ul>' +
+
+    '<blockquote>Use <code>/probe-direct datawrapper</code> para testar a conexao e listar todas as tools disponiveis.</blockquote>' +
+  '</div></details>' +
+
+  // ==== SECTION 12: COMANDOS ====
+  '<details id="sec-commands"><summary>12. Comandos Especiais</summary><div class="guide-section-body">' +
     '<h3><code>/buscar &lt;termo&gt;</code></h3>' +
     '<p>Busca workflows e MCP servers na plataforma Open Arena.</p>' +
     '<ul>' +
@@ -5730,10 +8983,33 @@ function buildGuideHTML() {
       '<tr><td><code>/buscar agent</code></td><td>Lista todos com "agent" no nome/descricao</td></tr>' +
     '</table>' +
     '<blockquote>Alternativas aceitas: <code>buscar workflow servicenow</code>, <code>buscar workflows datadog</code></blockquote>' +
+
+    '<h3><code>/probe &lt;termo&gt;</code></h3>' +
+    '<p>Sonda detalhes de um MCP server ou workflow. Busca em Workflows e MCP Marketplace simultaneamente.</p>' +
+
+    '<h3><code>/probe-direct &lt;server&gt;</code></h3>' +
+    '<p>Testa conexao direta com um MCP server (sem workflow wrapper). Realiza:</p>' +
+    '<ul>' +
+      '<li>Health check (GET no endpoint /healthz)</li>' +
+      '<li>Inicializacao de sessao MCP (JSON-RPC <code>initialize</code>)</li>' +
+      '<li>Descoberta de tools (<code>tools/list</code>)</li>' +
+    '</ul>' +
+    '<table>' +
+      '<tr><th>Comando</th><th>Resultado</th></tr>' +
+      '<tr><td><code>/probe-direct datawrapper</code></td><td>Testa conexao com DataWrapper e lista tools disponiveis</td></tr>' +
+    '</table>' +
+
+    '<h3><code>/deep-scan</code></h3>' +
+    '<p>Executa captura CDP completa (Deep Scan) — equivalente a clicar o botao "Deep Scan" na barra CDP.</p>' +
+    '<ul>' +
+      '<li>Captura sequencial: Performance → Storage → DOM + Acessibilidade → Coverage → Memory → Response Bodies</li>' +
+      '<li>Todos os dados ficam disponiveis como contexto para a IA na proxima mensagem</li>' +
+      '<li>Mostra resultado consolidado no painel DevTools</li>' +
+    '</ul>' +
   '</div></details>' +
 
-  // ==== SECTION 9: TROUBLESHOOTING ====
-  '<details id="sec-troubleshoot"><summary>9. Solucao de Problemas</summary><div class="guide-section-body">' +
+  // ==== SECTION 13: TROUBLESHOOTING ====
+  '<details id="sec-troubleshoot"><summary>13. Solucao de Problemas</summary><div class="guide-section-body">' +
 
     '<h3>Token expirado / Indicador vermelho ("Offline")</h3>' +
     '<ul>' +
@@ -5809,5 +9085,5 @@ function buildGuideHTML() {
   '</div></details>' +
 
   '<hr>' +
-  '<p style="text-align:center; color:#666; font-size:10px;">IA Browser Agent v1.1.0 — Thomson Reuters AI Platform</p>';
+  '<p style="text-align:center; color:#666; font-size:10px;">IA Browser Agent v1.2.0 — Thomson Reuters AI Platform</p>';
 }
